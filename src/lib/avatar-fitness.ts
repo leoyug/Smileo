@@ -11,6 +11,7 @@ export interface FitnessRing {
 export type FitnessRings = Record<FitnessRingName, FitnessRing | null>;
 
 export interface FitnessSnapshot {
+  date: string;
   rings: FitnessRings | null;
   steps: number | null;
 }

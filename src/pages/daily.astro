@@ -43,14 +43,36 @@ import TextLink from "../components/TextLink.astro";
   .daily__body { white-space: pre-wrap; }
 
   .daily__link {
-    display: inline-flex;
-    align-items: baseline;
-    justify-self: start;
-    flex-wrap: wrap;
-    gap: 0 var(--space-2);
-    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
   }
 
+  .daily__link:hover,
+  .daily__link:focus-visible { border-color: var(--color-muted); }
+
+  .daily__link-copy { display: grid; gap: var(--space-1); min-width: 0; }
   .daily__link small { color: var(--color-muted); }
+  .daily__link-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .daily__link img {
+    width: min(30%, 7rem);
+    height: auto;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xs);
+    object-fit: cover;
+  }
+
   .daily__pagination:not(:empty) { margin-block-start: var(--space-8); }
 </style>

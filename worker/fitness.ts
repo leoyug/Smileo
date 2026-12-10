@@ -25,6 +25,7 @@ export class Fitness extends DurableObject<Env> {
     if (!day) return null;
 
     return {
+      date: day.date,
       rings: day.rings?.value ?? null,
       steps: day.steps?.value ?? null,
     };
