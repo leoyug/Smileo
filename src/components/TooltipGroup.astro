@@ -1,20 +1,22 @@
 ---
-interface Props { id: string; variant?: "default" | "contact"; }
+interface Props { id?: string; variant?: "default" | "contact" | "action"; }
 const { id, variant = "default" } = Astro.props;
+const isAction = variant === "action";
 ---
 
-<tooltip-group>
+<tooltip-group class:list={{ "tooltip-group--action": isAction }}>
   <slot />
-  <div id={id} class:list={["tooltip-group__bubble", { "tooltip-group__bubble--contact": variant === "contact" }]} role="tooltip" popover="manual" data-show="false">
+  <div id={id} class:list={["tooltip-group__bubble", { "tooltip-group__bubble--contact": variant === "contact", "tooltip-group__bubble--action": isAction }]} role="tooltip" aria-hidden={isAction ? "true" : undefined} popover="manual" data-show="false">
     <div class="tooltip-group__content">
       <strong class="tooltip-group__name"></strong>
-      <span class="tooltip-group__description"></span>
+      {!isAction && <span class="tooltip-group__description"></span>}
     </div>
   </div>
 </tooltip-group>
 
 <style>
   tooltip-group { display: block; }
+  tooltip-group.tooltip-group--action { display: contents; }
   .tooltip-group__bubble {
     position: fixed;
     inset: auto;
@@ -39,8 +41,15 @@ const { id, variant = "default" } = Astro.props;
     max-width: calc(100vw - 2 * var(--space-4));
     padding: var(--space-3) var(--space-4) var(--space-2);
   }
+  .tooltip-group__bubble--action {
+    padding: var(--tooltip-padding-block) var(--tooltip-padding-inline);
+    border-color: var(--color-line-subtle);
+    box-shadow: var(--shadow-card);
+    transform-origin: left center;
+  }
   .tooltip-group__bubble[data-show="true"] { opacity: 1; scale: 1; }
   .tooltip-group__name { display: block; color: var(--color-ink); font-weight: var(--weight-medium); }
+  .tooltip-group__bubble--action .tooltip-group__name { font-weight: var(--weight-regular); }
   .tooltip-group__description { display: block; margin-top: var(--space-1); }
   @media (prefers-reduced-motion: reduce) {
     .tooltip-group__bubble { transition: none; scale: 1; }
@@ -64,7 +73,10 @@ const { id, variant = "default" } = Astro.props;
       let timer: ReturnType<typeof setTimeout>;
       const observer = new ResizeObserver(() => { if (bubble.matches(':popover-open')) place(); });
       observer.observe(bubble);
-      const triggerFor = (target: EventTarget | null) => target instanceof Element ? target.closest<HTMLElement>('[data-tooltip-name]') : null;
+      const action = this.classList.contains('tooltip-group--action');
+      const triggerSelector = action ? '[data-tooltip-action]' : '[data-tooltip-name]';
+      const hasInlineLabel = (trigger: HTMLElement) => action && Boolean(trigger.querySelector('[data-tooltip-label]')?.getClientRects().length);
+      const triggerFor = (target: EventTarget | null) => target instanceof Element ? target.closest<HTMLElement>(triggerSelector) : null;
       const contact = bubble.classList.contains('tooltip-group__bubble--contact');
       const textBox = (trigger: HTMLElement) => {
         const range = document.createRange();
@@ -78,6 +90,13 @@ const { id, variant = "default" } = Astro.props;
         const anchor = contact ? textBox(active) : link;
         const padding = parseFloat(getComputedStyle(bubble).paddingTop);
         const gap = contact ? padding * 0.75 : padding;
+        if (action) {
+          const x = Math.min(anchor.right + gap, window.innerWidth - bubble.offsetWidth - padding);
+          const y = anchor.top + (anchor.height - bubble.offsetHeight) / 2;
+          bubble.style.left = `${Math.max(padding, x)}px`;
+          bubble.style.top = `${Math.max(padding, Math.min(y, window.innerHeight - bubble.offsetHeight - padding))}px`;
+          return;
+        }
         const x = Math.max(padding, Math.min(anchor.left + anchor.width / 2 - bubble.offsetWidth / 2, window.innerWidth - bubble.offsetWidth - padding));
         const above = anchor.top - bubble.offsetHeight - gap;
         bubble.style.left = `${x}px`;
@@ -95,20 +114,22 @@ const { id, variant = "default" } = Astro.props;
       const visibleFor = (trigger: HTMLElement) => active === trigger && renderedTrigger === trigger && bubble.dataset.show === 'true' && bubble.matches(':popover-open');
       const show = (trigger: HTMLElement, delay = 0) => {
         clearTimeout(timer);
-        if (visibleFor(trigger)) return;
+        if (visibleFor(trigger) || hasInlineLabel(trigger)) return;
         const wasOpen = bubble.matches(':popover-open');
         if (active) observer.unobserve(active);
         active = trigger;
         observer.observe(trigger);
         timer = setTimeout(() => {
+          if (hasInlineLabel(trigger)) return hide();
           const template = Array.from(this.querySelectorAll<HTMLTemplateElement>('template[data-tooltip-content]'))
             .find((item) => item.dataset.tooltipContent === trigger.dataset.tooltipTemplate);
           if (template) {
             content.replaceChildren(template.content.cloneNode(true));
           } else {
             content.innerHTML = defaultContent;
-            content.querySelector('.tooltip-group__name')!.textContent = trigger.dataset.tooltipName ?? '';
-            content.querySelector('.tooltip-group__description')!.textContent = trigger.dataset.tooltipDescription ?? '';
+            content.querySelector('.tooltip-group__name')!.textContent = (action ? trigger.getAttribute('aria-label') : trigger.dataset.tooltipName) ?? '';
+            const description = content.querySelector('.tooltip-group__description');
+            if (description) description.textContent = trigger.dataset.tooltipDescription ?? '';
           }
           if (!bubble.matches(':popover-open')) bubble.showPopover();
           place();
@@ -143,7 +164,7 @@ const { id, variant = "default" } = Astro.props;
       }, { signal });
       this.addEventListener('focusin', (event) => {
         const trigger = triggerFor(event.target);
-        if (trigger) show(trigger);
+        if (trigger && (!action || trigger.matches(':focus-visible'))) show(trigger);
       }, { signal });
       this.addEventListener('focusout', (event) => {
         const next = event.relatedTarget;
@@ -153,13 +174,18 @@ const { id, variant = "default" } = Astro.props;
       }, { signal });
       this.addEventListener('click', (event) => {
         const trigger = triggerFor(event.target);
-        if (trigger) show(trigger);
+        if (!trigger) return;
+        if (action) hide();
+        else show(trigger);
       }, { signal });
       document.addEventListener('pointerdown', (event) => {
         if (!this.contains(event.target as Node)) hide();
       }, { signal });
       document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); }, { signal });
-      window.addEventListener('resize', () => { if (bubble.matches(':popover-open')) place(); }, { signal });
+      window.addEventListener('resize', () => {
+        if (active && hasInlineLabel(active)) hide();
+        else if (bubble.matches(':popover-open')) place();
+      }, { signal });
       document.addEventListener('scroll', () => {
         if (active && active === document.activeElement) {
           if (bubble.matches(':popover-open')) place();

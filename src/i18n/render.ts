@@ -2,7 +2,11 @@ import { parse, parseFragment, serialize, type DefaultTreeAdapterMap } from 'par
 import matter from 'gray-matter';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import english from './english.json';
+import { projectCaseOutlines } from '../data/project-case-outlines';
 import { codeHighlighting } from '../lib/code-highlighting.mjs';
+import { formatProjectFactList } from '../lib/project-facts';
+import { renderProjectCaseBody } from '../lib/project-case-slots';
+import { renderProjectCaseHeadings } from '../lib/project-case-headings';
 import { remarkContentDisplayImages } from '../../scripts/media/display-images.mjs';
 import { languagePath, withoutLanguage } from './runtime';
 
@@ -91,22 +95,49 @@ export async function localizePage(html: string, pathname: string, site: URL | u
   const path = base.replace(/^\//, '').replace(/\/$/, '');
   const key = path.replace(/^writing\//, 'articles/');
   const entry = translations[key];
+  const outline = path.startsWith('projects/') ? projectCaseOutlines.get(path.slice('projects/'.length)) : undefined;
   const headings: Record<string, string> = {};
   const elements: Node[] = [];
   walk(root, node=>elements.push(node));
+  const pageCopy: Record<string, string> = {};
+  if (typeof entry?.data.detailTitle === 'string') {
+    const title = elements.find(node => isElement(node) && node.tagName === 'h1');
+    if (title) pageCopy[text(title).trim()] = entry.data.detailTitle;
+  }
+  if (typeof entry?.data.detailDescription === 'string') {
+    const meta = elements.find(node => isElement(node) && node.tagName === 'meta' && attr(node, 'name') === 'description');
+    const description = meta && attr(meta, 'content');
+    if (description) pageCopy[description] = entry.data.detailDescription;
+  }
   const body = elements.find(node=>hasClass(node,'article__body'));
   if (body && isElement(body) && /^(writing|projects)\//.test(path)) {
     if (!entry && !import.meta.env.DEV) throw new Error(`Missing English translation: ${key}`);
     if (entry) {
       const originalHeadings: Node[] = [];
-      walk(body, node=>{if (isElement(node) && /^h[1-6]$/.test(node.tagName)) originalHeadings.push(node);});
-      replaceChildren(body, await englishBody(key));
+      const caseSlots = new Map<string, string>();
+      walk(body, node => {
+        if (!isElement(node)) return;
+        if (/^h[1-6]$/.test(node.tagName)) originalHeadings.push(node);
+        const slot = attr(node, 'data-case-slot');
+        if (slot) caseSlots.set(slot, serialize(node));
+      });
+      // The translated Markdown places the same server-rendered exhibits in its own copy.
+      const localizedBody = await englishBody(key);
+      replaceChildren(body, caseSlots.size ? renderProjectCaseBody(localizedBody, caseSlots) : localizedBody);
       let index = 0;
       walk(body, node=>{
         if (!isElement(node) || !/^h[1-6]$/.test(node.tagName)) return;
         const original = originalHeadings[index++];
-        if (original) { headings[text(original)] = text(node); const id = attr(original,'id'); if (id) setAttr(node,'id',id); }
+        if (original) {
+          const originalTitle = isElement(original) && original.childNodes.find(child => hasClass(child, 'project-case-chapter-title'));
+          headings[text(originalTitle || original)] = text(node);
+          const id = attr(original,'id');
+          if (id) setAttr(node,'id',id);
+        }
       });
+      if (outline) {
+        replaceChildren(body, renderProjectCaseHeadings(serialize(body), outline, true));
+      }
     } else {
       setAttr(body,'lang','zh-CN');
       replaceChildren(body, '<p lang="en">This unpublished draft has not been translated yet.</p>' + serialize(body));
@@ -123,7 +154,9 @@ export async function localizePage(html: string, pathname: string, site: URL | u
     replaceChildren(node,[...caption].map((char,index)=>`<span ${scope} style="--label-delay:calc(${index / Math.max(1,caption.length-1)} * var(--duration-very-slow))">${char === ' ' ? '&#160;' : char.replaceAll('&','&amp;').replaceAll('<','&lt;')}</span>`).join(''));
   });
   const translatedAttributes = new Set(['alt','title','aria-label','placeholder','data-tooltip-description','data-empty-default','data-empty-experiment','data-title-en']);
-  function localize(node: Node, skip = false) {
+  const projectCardTranslations = { ...headings, '项目': 'Project', '案例': 'Case study' };
+  const localizedCopy = { ...headings, ...pageCopy };
+  function localize(node: Node, skip = false, additions = localizedCopy) {
     if (isElement(node)) {
       if (node.tagName === 'script') {
         if (attr(node,'type') === 'application/json') {
@@ -133,8 +166,12 @@ export async function localizePage(html: string, pathname: string, site: URL | u
       }
       if (node.tagName === 'style') return;
       skip ||= attr(node,'lang') === 'zh-CN';
+      if (hasClass(node, 'project-card__shot')) additions = projectCardTranslations;
+      if (outline && hasClass(node, 'detail-toc__list--grouped')) {
+        additions = outline.translations;
+      }
       for (const item of node.attrs) {
-        if (translatedAttributes.has(item.name) && !skip) item.value = translateText(item.value, headings);
+        if (translatedAttributes.has(item.name) && !skip) item.value = translateText(item.value, additions);
         if (item.name === 'href' && pageHref(item.value)) item.value = languagePath(item.value,'en');
         if (item.name === 'data-preference-group' && item.value === 'language') {
           const selected = attr(node,'data-preference-value') === 'en';
@@ -144,13 +181,18 @@ export async function localizePage(html: string, pathname: string, site: URL | u
       }
       if (attr(node,'data-language-switch') !== undefined) { setAttr(node,'href',base); setText(node,'中文'); }
       if (node.tagName === 'code' || node.tagName === 'pre') return;
+      const factList = attr(node, 'data-project-fact-list');
+      if (!skip && factList !== undefined) {
+        setText(node, formatProjectFactList(translateText(factList, headings)));
+        return;
+      }
       if (attr(node,'data-preference-group') === 'language') setAttr(node,'data-language-href',languagePath(base,attr(node,'data-preference-value') === 'en'?'en':'zh-CN'));
       if (node.tagName === 'meta') {
         const name = attr(node,'name') ?? attr(node,'property');
         const value = attr(node,'content') ?? '';
         if (name === 'og:locale') setAttr(node,'content','en_US');
         else if (name === 'og:url') setAttr(node,'content',new URL(languagePath(base,'en'),site).href);
-        else if (['description','og:title','og:description','og:site_name','twitter:title','twitter:description'].includes(name ?? '')) setAttr(node,'content',translateText(value));
+        else if (['description','og:title','og:description','og:site_name','twitter:title','twitter:description'].includes(name ?? '')) setAttr(node,'content',translateText(value, pageCopy));
       }
       if (node.tagName === 'link') {
         if (attr(node,'rel') === 'canonical') setAttr(node,'href',new URL(languagePath(base,'en'),site).href);
@@ -158,10 +200,10 @@ export async function localizePage(html: string, pathname: string, site: URL | u
     }
     if (!skip && node.nodeName === '#text') {
       const leaf = node as DefaultTreeAdapterMap['textNode'];
-      leaf.value = translateText(leaf.value,headings);
+      leaf.value = translateText(leaf.value,additions);
     }
-    if ('childNodes' in node) for (const child of node.childNodes) localize(child,skip);
-    if ('content' in node) localize(node.content,skip);
+    if ('childNodes' in node) for (const child of node.childNodes) localize(child,skip,additions);
+    if ('content' in node) localize(node.content,skip,additions);
     if (!skip && hasClass(node, 'home-intro__projects-link')) setText(node, 'projects');
     // English places the inspiration phrase after the linked word of thanks.
     if (!skip && hasClass(node, 'site-footer__credit-copy') && 'childNodes' in node) {
@@ -188,6 +230,12 @@ export async function localizePage(html: string, pathname: string, site: URL | u
       let whitespace: DefaultTreeAdapterMap['textNode'][] = [];
       for (const child of [...node.childNodes]) {
         wordBoundaries(child);
+        // Preserve the authored spacing around code instead of joining text across it.
+        if (isElement(child) && (child.tagName === 'code' || child.tagName === 'pre')) {
+          previous = undefined;
+          whitespace = [];
+          continue;
+        }
         const leaves: DefaultTreeAdapterMap['textNode'][]=[];
         const gather = (n: Node) => { if (isElement(n) && ['script','style','code','pre','template'].includes(n.tagName)) return; if(n.nodeName==='#text')leaves.push(n as DefaultTreeAdapterMap['textNode']); else if('childNodes' in n) n.childNodes.forEach(gather); }; gather(child);
         const first=leaves.find(n=>n.value.trim());

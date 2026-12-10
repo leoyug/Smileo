@@ -51,123 +51,107 @@
     .photo-lightbox__frame {
       aspect-ratio: 880 / 536;
     }
+  }
 
-    .detail-toc:not(.detail-toc--demo) {
-      width: 44px;
+  @media (width >= 720px) {
+    .detail-toc--reading:not(.detail-toc--demo) {
+      inset-block: calc(var(--space-24) + var(--space-2));
+      height: auto;
+      display: flex;
+      flex-direction: column;
     }
 
-    .detail-toc__label {
-      position: absolute;
-      z-index: 1;
-      left: calc(100% + 8px);
-      display: block;
-      padding: 2px 6px;
-      background: var(--color-canvas);
-      color: var(--color-ink);
-      opacity: 0;
-      pointer-events: none;
-      transform: translate(-4px, -50%);
-      transition: opacity var(--duration-quick) var(--ease-smooth-out), transform var(--duration-quick) var(--ease-smooth-out);
-      visibility: hidden;
-      white-space: nowrap;
+    .detail-toc--reading:not(.detail-toc--demo) > :is(.detail-toc__back, .detail-toc__top) {
+      flex: none;
     }
 
-    .detail-toc__label {
-      top: 50%;
-      max-width: min(12rem, calc(100vw - 6rem));
-    }
-
-    .detail-toc__link:is(:hover, :focus-visible) .detail-toc__label {
-      opacity: 1;
-      transform: translate(0, -50%);
-      visibility: visible;
+    .detail-toc--reading:not(.detail-toc--demo) > .detail-toc__top {
+      position: static;
+      margin-block-start: auto;
     }
   }
 
-  @media (min-width: 60rem) {
+  @media (width >= 960px) {
     .detail-toc--reading:not(.detail-toc--demo) {
-      /* Reserve the full gap even when the viewport constrains the sidebar. */
+      z-index: 39; /* Paint after the dock backdrop at the same layer. */
+    }
+  }
+
+  @media (width >= 1080px) {
+    .detail-toc--reading:not(.detail-toc--demo) {
       width: min(var(--detail-toc-width), calc((100% - var(--content-reading)) / 2 - var(--detail-toc-inline-inset) - var(--detail-toc-content-gap)));
     }
-  }
 
-  @media (min-width: 60rem) and (max-width: 79.999rem) {
-    .detail-toc--reading .detail-toc__label {
-      position: static;
-      max-width: none;
-      padding: 0;
-      background: none;
-      color: inherit;
-      opacity: 1;
-      pointer-events: auto;
-      transform: none;
-      visibility: visible;
-      white-space: normal;
+    .detail-toc--reading:not(.detail-toc--demo) > nav {
+      flex: 1;
+      min-height: 0;
+      margin-block: calc(var(--space-8) + var(--space-2));
+      padding-block: var(--space-1);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--color-subtle) 50%, var(--color-canvas)) transparent;
     }
 
-    .detail-toc--reading .detail-toc__link:is(:hover, :focus-visible) .detail-toc__label {
-      transform: none;
+    .detail-toc--reading:not(.detail-toc--demo) > nav[data-overflowing] {
+      overscroll-behavior-y: contain;
+    }
+
+    .detail-toc--reading:not(.detail-toc--demo) .detail-toc__list {
+      margin-top: 0;
+    }
+
+    .detail-toc--reading:not(.detail-toc--demo) .detail-toc__link:focus-visible {
+      outline-offset: calc(-1 * var(--space-1) / 2);
+      box-shadow: none;
     }
   }
 
-  @media (max-width: 59.999rem) {
-    .detail-toc--reading:not(.detail-toc--demo) nav {
+  @media (width >= 1080px) and (hover: hover) and (pointer: fine) {
+    .detail-toc--reading:not(.detail-toc--demo) > nav:not(:hover, :focus-visible, :has(:focus-visible)) {
+      scrollbar-color: transparent transparent;
+    }
+  }
+
+  @media (width < 1080px) {
+    .detail-toc--reading:not(.detail-toc--demo) {
+      width: calc(var(--space-8) + var(--space-3));
+    }
+
+    .detail-toc--reading:not(.detail-toc--demo) > nav,
+    .detail-toc--reading:not(.detail-toc--demo) .detail-toc__action-label {
       display: none;
     }
-
-    .detail-toc__back,
-    .detail-toc__top {
-      gap: var(--space-1);
-    }
-
-    .detail-toc__back .detail-toc__action-label,
-    .detail-toc__top .detail-toc__action-label {
-      display: none;
-      opacity: 0;
-      transform: translateX(calc(-1 * var(--space-1)));
-      transition: opacity var(--duration-quick) var(--ease-smooth-out), transform var(--duration-quick) var(--ease-smooth-out);
-      white-space: nowrap;
-    }
-
-    .detail-toc__back:is(:hover, :focus-visible) .detail-toc__action-label,
-    .detail-toc__top:is(:hover, :focus-visible) .detail-toc__action-label {
-      display: block;
-      opacity: 1;
-      transform: none;
-    }
   }
 
-  @media (width < 720px) {
+  .page-main:has(> .content-detail:is([data-detail-page="article"], [data-detail-page="project"])) {
+    container: detail-page / inline-size;
+  }
+
+  /* 37rem reading column + two (2.5rem inset + 1.5rem icon + 2.5rem gap). */
+  @container detail-page (inline-size < 50rem) {
     .detail-toc--reading:not(.detail-toc--demo) {
       display: block;
-      position: absolute;
-      top: var(--space-4);
-      left: 0;
-      right: 0;
+      position: static;
       width: min(calc(100% - 2 * var(--gutter)), var(--content-reading));
       height: auto;
       margin-inline: auto;
-      padding-top: 0;
+      padding-block: calc(var(--space-8) + var(--space-2));
     }
 
     .detail-toc--reading:not(.detail-toc--demo) .detail-toc__back .detail-toc__action-label {
       display: block;
-      position: static;
-      padding: 0;
-      background: none;
-      color: inherit;
-      opacity: 1;
-      pointer-events: auto;
-      transform: none;
-      visibility: visible;
-    }
-
-    .detail-toc--reading:not(.detail-toc--demo) .detail-toc__back {
-      gap: var(--space-2);
     }
 
     .detail-toc--reading:not(.detail-toc--demo) .detail-toc__top {
       display: none;
+    }
+
+    .content-detail:is([data-detail-page="article"], [data-detail-page="project"]) {
+      padding-block-start: 0;
+    }
+
+    .content-detail[data-detail-page="article"] > header:first-child {
+      margin-block-start: 0;
     }
   }
 
@@ -373,18 +357,10 @@
   html:lang(en) :is(h1, h2, h3) { overflow-wrap: anywhere; }
   html:lang(en) .preferences-panel {
     width: max-content;
-    min-width: min(16rem, calc(100vw - 2 * var(--gutter)));
+    min-width: min(17rem, calc(100vw - 2 * var(--gutter)));
     max-width: calc(100vw - 2 * var(--gutter));
   }
   html:lang(en) .preferences-panel__row h2,
   html:lang(en) .preferences-panel__options button { white-space: nowrap; }
   html:lang(en) .preferences-panel__options { flex-shrink: 0; }
-  html:lang(en) .content-detail[data-project-id="zhaichangxiang-website"] .article__body table {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--space-3);
-  }
-  html:lang(en) .content-detail[data-project-id="zhaichangxiang-website"] .article__body th {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
 }

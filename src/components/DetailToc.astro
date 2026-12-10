@@ -1,4 +1,6 @@
 ---
+import TooltipGroup from "./TooltipGroup.astro";
+
 interface TocHeading {
   depth: number;
   slug: string;
@@ -7,6 +9,7 @@ interface TocHeading {
 
 interface Props {
   headings: TocHeading[];
+  groups?: { title: string; items: Pick<TocHeading, "slug" | "text">[] }[];
   ariaLabel: string;
   className?: string;
   backHref?: string;
@@ -16,46 +19,98 @@ interface Props {
   returnViaHistory?: boolean;
 }
 
-const { headings, ariaLabel, className = "", backHref = "/writing/", backLabel = "返回写作", backIcon = "/assets/figma/detail-toc/back.svg", topIcon = "/assets/figma/detail-toc/to-top.svg", returnViaHistory = false } = Astro.props;
+const { headings, groups, ariaLabel, className = "", backHref = "/writing/", backLabel = "返回写作", backIcon = "/assets/figma/detail-toc/back.svg", topIcon = "/assets/figma/detail-toc/to-top.svg", returnViaHistory = false } = Astro.props;
 const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const slugs = new Set(items.map(({ slug }) => slug));
+const sections = groups?.map(({ title, items }) => ({
+  title,
+  items: items.filter(({ slug }) => slugs.has(slug)),
+})).filter(({ items }) => items.length) ?? [{ title: "", items }];
+const firstSlug = sections[0]?.items[0]?.slug;
 ---
 
+<TooltipGroup variant="action">
 <aside class:list={["detail-toc", className]} data-detail-toc>
-  <a class="detail-toc__back" href={backHref} aria-label={backLabel} data-detail-history-back={returnViaHistory ? "" : undefined}><span class="detail-toc__icon" style={`--detail-toc-icon: url('${backIcon}')`} aria-hidden="true"></span><span class="detail-toc__action-label">{backLabel}</span></a>
-  {items.length > 0 && (
+  <a class="detail-toc__back" href={backHref} aria-label={backLabel} data-detail-history-back={returnViaHistory ? "" : undefined} data-tooltip-action data-selection-container><span class="detail-toc__icon" style={`--detail-toc-icon: url('${backIcon}')`} aria-hidden="true"></span><span class="detail-toc__action-label" data-tooltip-label>{backLabel}</span></a>
+  {firstSlug && (
     <nav aria-label={ariaLabel}>
-      <ol class="detail-toc__list">
-        {items.map((item, index) => (
-          <li>
-            <a
-              class:list={["detail-toc__link", { "is-active": index === 0 }]}
-              href={`#${item.slug}`}
-              aria-label={item.text}
-              aria-current={index === 0 ? "location" : undefined}
-              data-detail-toc-link
-              data-heading-id={item.slug}
-            >
-              <span class="detail-toc__label">{item.text}</span>
-            </a>
-          </li>
-        ))}
+      <ol class:list={["detail-toc__list", { "detail-toc__list--grouped": groups }]}>
+        {sections.map(({ title, items }) => {
+          const links = items.map((item) => (
+            <li>
+              <a
+                class:list={["detail-toc__link", { "is-active": item.slug === firstSlug }]}
+                href={`#${item.slug}`}
+                aria-label={item.text}
+                aria-current={item.slug === firstSlug ? "location" : undefined}
+                data-detail-toc-link
+                data-heading-id={item.slug}
+              >
+                <span class="detail-toc__label">{item.text}</span>
+              </a>
+            </li>
+          ));
+          return title ? (
+            <li class="detail-toc__group">
+              <span class="detail-toc__group-title">{title}</span>
+              <ol class="detail-toc__group-items">{links}</ol>
+            </li>
+          ) : links;
+        })}
       </ol>
     </nav>
   )}
-  <a class="detail-toc__top" href="#main" aria-label="回到顶部" aria-hidden="true" inert><span class="detail-toc__icon" style={`--detail-toc-icon: url('${topIcon}')`} aria-hidden="true"></span><span class="detail-toc__action-label">回到顶部</span></a>
+  <a class="detail-toc__top" href="#main" aria-label="回到顶部" aria-hidden="true" inert data-tooltip-action data-selection-container><span class="detail-toc__icon" style={`--detail-toc-icon: url('${topIcon}')`} aria-hidden="true"></span><span class="detail-toc__action-label" data-tooltip-label>回到顶部</span></a>
 </aside>
+</TooltipGroup>
 
 <script>
   import { uiText, languageFromPath, languagePath, withoutLanguage } from "../i18n/runtime";
+  import { cssTimeToMilliseconds } from "../lib/css-time";
   type TocRoot = HTMLElement & { detailTocCleanup?: () => void };
+
+  const backToTopThresholdPx = 600;
 
   const initializeDetailTocs = () => document.querySelectorAll<TocRoot>("[data-detail-toc]").forEach((toc) => {
     if (toc.dataset.initialized === "true") return;
     toc.dataset.initialized = "true";
     const controller = new AbortController();
     const signal = controller.signal;
+    const nav = toc.querySelector("nav");
+    const backLink = toc.querySelector<HTMLAnchorElement>(".detail-toc__back");
     const topLink = toc.querySelector<HTMLAnchorElement>(".detail-toc__top");
     const isDemo = toc.classList.contains("detail-toc--demo");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let previousBackPlacement: { inHeader: boolean; x: number; y: number } | undefined;
+    let backMovement: Animation | undefined;
+
+    const updateBackPlacement = () => {
+      if (isDemo || !backLink) return;
+      const inHeader = getComputedStyle(toc).position === "static";
+      const box = backLink.getBoundingClientRect();
+      const style = getComputedStyle(backLink);
+      const transform = new DOMMatrixReadOnly(style.transform === "none" ? undefined : style.transform);
+      const scroll = window.scrollY;
+      const previous = previousBackPlacement;
+      const x = box.left - transform.m41;
+      const y = box.top - transform.m42;
+      previousBackPlacement = { inHeader, x, y: y + (inHeader ? scroll : 0) };
+      if (!previous || previous.inHeader === inHeader) return;
+
+      backMovement?.cancel();
+      const fromY = previous.y - (previous.inHeader ? scroll : 0) + transform.m42;
+      if (reducedMotion.matches || fromY + box.height <= 0 || y + box.height <= 0 || fromY >= innerHeight || y >= innerHeight) return;
+
+      backMovement = backLink.animate([
+        { transform: `translate(${previous.x + transform.m41 - x}px, ${fromY - y}px)` },
+        { transform: "none" },
+      ], {
+        duration: cssTimeToMilliseconds(style.getPropertyValue("--duration-fast")),
+        easing: style.getPropertyValue("--ease-smooth-out").trim(),
+      });
+    };
+
+    reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) backMovement?.cancel(); }, { signal });
 
     const historyBackLink = toc.querySelector<HTMLAnchorElement>("[data-detail-history-back]");
     if (historyBackLink) {
@@ -131,7 +186,13 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
     let frame = 0;
 
     const setActive = (nextIndex: number) => {
+      const chapter = entries[nextIndex].heading;
+      if (chapter.hasAttribute("data-case-chapter")) {
+        const { top, bottom } = chapter.getBoundingClientRect();
+        chapter.toggleAttribute("data-case-reading", top < window.innerHeight && bottom > 0);
+      }
       if (nextIndex === activeIndex) return;
+      entries[activeIndex]?.heading.removeAttribute("data-case-reading");
       activeIndex = nextIndex;
 
       entries.forEach(({ link }, index) => {
@@ -140,14 +201,25 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
         if (active) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
+
+      if (!nav || nav.clientHeight === 0 || nav.scrollHeight <= nav.clientHeight) return;
+      const { link } = entries[nextIndex];
+      const focusedLink = nav.querySelector("a:focus-visible");
+      if (focusedLink && focusedLink !== link) return;
+
+      const viewport = nav.getBoundingClientRect();
+      const item = link.getBoundingClientRect();
+      if (item.top < viewport.top || item.height > nav.clientHeight) {
+        nav.scrollTop += item.top - viewport.top;
+      } else if (item.bottom > viewport.bottom) {
+        nav.scrollTop += item.bottom - viewport.bottom;
+      }
     };
 
     const update = () => {
       frame = 0;
-      const scrollingElement = document.scrollingElement ?? document.documentElement;
-      const scrollRange = scrollingElement.scrollHeight - scrollingElement.clientHeight;
       if (topLink) {
-        const visible = isDemo || (scrollRange > 0 && window.scrollY >= scrollRange * 0.3);
+        const visible = isDemo || window.scrollY >= backToTopThresholdPx;
         if (topLink.dataset.visible !== String(visible)) {
           topLink.dataset.visible = String(visible);
           topLink.setAttribute("aria-hidden", String(!visible));
@@ -184,6 +256,11 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
       requestUpdate();
     };
 
+    const releaseLockOutsideDirectory = (event: Event) => {
+      if (nav?.hasAttribute("data-overflowing") && event.target instanceof Node && nav.contains(event.target)) return;
+      releaseLock();
+    };
+
     entries.forEach(({ link }, index) => {
       link.addEventListener("click", () => {
         lockedIndex = index;
@@ -191,10 +268,11 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
       }, { signal });
     });
 
+    topLink?.addEventListener("click", releaseLock, { signal });
     window.addEventListener("scroll", requestUpdate, { passive: true, signal });
     window.addEventListener("resize", requestUpdate, { passive: true, signal });
-    window.addEventListener("wheel", releaseLock, { passive: true, signal });
-    window.addEventListener("touchstart", releaseLock, { passive: true, signal });
+    window.addEventListener("wheel", releaseLockOutsideDirectory, { passive: true, signal });
+    window.addEventListener("touchstart", releaseLockOutsideDirectory, { passive: true, signal });
     window.addEventListener("pointerdown", (event) => {
       if (!toc.contains(event.target as Node)) releaseLock();
     }, { passive: true, signal });
@@ -203,13 +281,21 @@ const items = headings.filter(({ depth }) => depth === 2 || depth === 3);
         releaseLock();
       }
     }, { signal });
-    const resizeObserver = new ResizeObserver(requestUpdate);
+    const resizeObserver = new ResizeObserver(() => {
+      updateBackPlacement();
+      if (nav) nav.toggleAttribute("data-overflowing", nav.clientHeight > 0 && nav.scrollHeight > nav.clientHeight);
+      requestUpdate();
+    });
     resizeObserver.observe(document.body);
+    if (nav) resizeObserver.observe(nav);
+    if (nav?.firstElementChild) resizeObserver.observe(nav.firstElementChild);
+    updateBackPlacement();
     update();
     toc.detailTocCleanup = () => {
       controller.abort();
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
+      backMovement?.cancel();
       delete toc.dataset.initialized;
     };
   });

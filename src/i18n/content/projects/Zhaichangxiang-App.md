@@ -1,98 +1,165 @@
 ---
-title: "Zhaichangxiang App"
+title: "Homagine App"
 description: "An all-in-one platform for renovation companies"
-projectType: "Phone / Tablet / Web"
 role: "UI design, design system"
-tools: "Figma, Adobe suite"
+detailDescription: "An all-in-one platform for renovation companies."
 ---
-Zhaichangxiang supports small and medium-sized home renovation companies with design proposals, visual presentations and client communication. I joined in September 2021, collaborating with two other designers through ongoing iterations.
-
-**My responsibilities** — I independently owned the creation flow, renovation editor, cross-platform adaptation and design system, contributed to the home screen, and followed development through release acceptance.
-
-The screens in this case study are design deliverables used to explain decisions and interactions.
+*Project background*
 
 ## Starting point: make operations support conversation
 
-During a sales conversation, staff need to find a floor plan, try renovation options and generate renderings to discuss with clients. Unclear creation options, indistinguishable proposals and cumbersome rendering steps can all interrupt that conversation.
+Homagine App is a sales presentation tool built around renderings for the home renovation industry. During a client consultation, sales staff often need to find a floor plan, try design options and generate renderings to discuss with the client. Unclear creation options, proposals that look alike and cumbersome rendering steps can all interrupt the conversation.
 
-My focus was to help people know where to start, what to compare and what happens next at every step.
+Homagine App brings sales presentations, design and marketing into one tool. Real-time visualization and intelligent features help small and medium-sized renovation companies and individual users develop and discuss proposals. For renovation companies, the aim is to make that work more efficient and improve close rates.
 
-> Support the immediate task first, then reveal complex operations as needed.
+*My role*
 
-## Make creation an explicit starting point
+## Designing an easy-to-use product from scratch
 
-For the home screen, we considered a top shortcut area and a floating creation button at the bottom. I proposed exposing the main creation options directly: a floor plan must exist before renovation and rendering can continue.
+I joined the project in January 2022 and worked alongside two other designers. I contributed to the home screen layout, took ownership of the creation flow and renovation editor, and was responsible for cross-device adaptation, the design system and release acceptance. We built these parts from scratch, which gave us the best chance to set the quality bar while the product was still taking shape.
 
-The final design emphasizes floor-plan search and places import and freehand drawing alongside it. Short explanations help people choose based on the materials they have. Giving these entry points more space above the fold was a trade-off in favor of the core task.
+The product primarily serves small and medium-sized renovation companies in smaller cities. Staff mainly need a tool they can pick up quickly and use to generate renderings while the client is there. My focus was to make the next step clear and help users see what to compare and what would happen next.
 
-![The old plus menu compared with the new home screen, which directly exposes search, import and freehand drawing](/media/projects/Zhaichangxiang-App/case-study/03-create-entry.webp)
+*Research*
 
-*From opening a menu to find a function, to recognizing creation options directly on the home screen.*
+## Identifying design priorities through industry and user research
 
-## Make differences between proposals visible
+I used reports from the market team and public sources to identify what could inform design decisions, looking at both what the industry offers and how renovation staff actually work.
 
-Some users reported that several proposals looked alike and were hard to choose between. I focused comparison on specific changes: retain the complete floor plan as a reference and mark differences in furniture placement and layout with green dashed lines.
+[Industry and user research findings](#case-app-research)
 
-Style selection offers large previews, while local proposals include reasons for the recommendation, letting images and explanations support the decision together.
+## Comparing competitors to inform design decisions
 
-![Two layouts retain a complete floor-plan reference, with green dashed lines marking local differences](/media/projects/Zhaichangxiang-App/case-study/07-layout-difference.webp)
+I compared renovation platforms, design tools and related services, focusing on the **functionality and presentation** of their home screens, creation flows and renovation editors. I followed familiar patterns for common actions and used the business context to decide which steps could happen earlier, be combined or be revealed on demand. This made the comparison quicker to use and gave me clearer guidance for design decisions.
 
-*Guide comparison toward the areas that changed, reducing repeated searches across the entire image.*
+[Competitive analysis findings](#case-app-comparison)
 
-## Separate basic rendering from detailed settings
+*Visual language*
 
-To reduce rendering steps and make the entry point easier to find, I brought room selection and image quality into a bottom sheet while keeping the canvas visible. Camera-position adjustments sit one level deeper and open only when needed.
+## Exploring a visual direction through research
 
-1. **Set up**
+**Audience** — Renovation professionals aged 30 to 50 in second- and third-tier cities.
 
-   Choose the rooms and image quality.
-2. **Submit**
+**User needs** — Straightforward interactions that work across multiple devices.
 
-   Show task status and estimated time.
-3. **Finish**
+**Product scope** — Renovation design, marketing and proposal management in one platform.
 
-   Open the rendering and continue the conversation.
+**Reference products** — Clear structure, straightforward interactions and a trustworthy visual language.
 
-*Camera-position adjustment is an optional branch rather than a mandatory step for every rendering.*
+[Mood board for the visual direction](#case-app-visual-language)
 
-![Rendering settings, optional camera-position adjustment and completion feedback](/media/projects/Zhaichangxiang-App/case-study/08-render-flow.webp)
+*Design direction*
 
-*Basic operations stay together while detailed control remains available. The middle step is optional; the three screens illustrate functional states.*
+## \*Defining the principles that guide the design
 
-## Explain why the redesign is worth implementing
+<div class="app-goals__copy">
 
-The editor's bottom toolbar was the hardest change to move forward. The old design showed first- and second-level functions together, and restructuring it required changes to both organization and development effort. In requirements discussions, I explained the need through visual hierarchy and functional grouping, then followed development and release acceptance.
+**Design principles:** Four principles guided the design process: <b>ease of use, consistency, efficiency and standardization</b>. Business needs, user feedback and issues found during internal reviews helped us identify what to improve. We set actionable goals and defined measurable criteria for evaluating the design after the project.
 
-![Hierarchy and grouping in the old floating controls compared with the new fixed bottom toolbar](/media/projects/Zhaichangxiang-App/case-study/12-editor-toolbar.webp)
+**Design goals:**
 
-*Ground the rationale in specific interface choices: which functions are peers, how they are grouped and how primary actions appear.*
+</div>
 
-Cross-platform adaptation followed the same task-oriented approach. The design system supplied shared visual and component rules across devices.
+[Four design goals](#case-app-goals)
 
-- **Phone**
+## How the product was positioned at each stage
 
-  Fast creation and selection, focused on the main entry points.
-- **Tablet**
+The design evolved alongside changes in **strategic direction and product positioning**. Version 1.0 focused on designing and managing renovation proposals, with an interface built for efficiency. Version 2.0 added marketing and promotion for renovation services and introduced entry points for those activities. Version 3.0 covered the full renovation workflow, bringing sales conversations, design, marketing and proposal management together on one platform.
 
-  Face-to-face presentations and adjustments using landscape split views.
-- **Web**
+[The path from zero to one and beyond](#case-app-timeline)
 
-  Detailed design and parameter editing in a denser workspace.
+*Design strategy*
 
-## Outcomes and value
+## Reworking the layout and experience to make information easier to find and the app easier to use
 
-Following the broader product and operational changes, core measures such as customer conversion and seven-day retention met the expectations set before the redesign.
+### Rework the layout and interactions
 
-Architectural improvements and usability changes strengthened engagement. A simpler workflow supported decisions, reduced drop-off and increased rendering activity. Multi-device support and intelligent features helped improve customer conversion.
+Information architecture determines how the app communicates its features. We rebuilt the structure around how people use the product and <b>made the home screen the starting point for their tasks</b>.
 
-Customer-service follow-ups and on-site product conversations indicated that satisfaction rose by 60% and the number of active users by 23% after the overall redesign.
+[Redesigning the home screen and editor toolbar layouts](#case-app-home)
 
-![Five redesign measures: seven-day retention up 15%, active users up 23%, operation paths shortened by 37%, customer conversion up 18% and rendering activity up 22%](/media/projects/Zhaichangxiang-App/case-study/13-outcomes.webp)
+The first editor used a floating bottom toolbar with several levels. Showing primary and secondary tools at the same time made it harder to focus. As we added intelligent features, we simplified and regrouped the tools in a fixed bottom bar, using filled icons to make each function easier to recognize.
 
-*Design proposals supported business goals across retention, activity, task paths, conversion and rendering.*
+[Editor toolbar redesign](#case-app-editor)
 
-## Delivery and next steps
+### Improve the experience
 
-Cross-device handoff, cloud saving, prompts and recommendations, AI explanations and quotations have launched. I continued to own core flows and cross-platform design and followed their implementation.
+As the focus shifted from displaying information to helping staff run consultations, we redesigned the proposal card three times.
 
-The recommendation module remains a regret: the release schedule left too little room for refinement after delivery. Next, I would check when recommendations appear, whether their reasons are clear and how people continue comparing, so they better support the conversation happening at that moment.
+[Proposal card evolution](#case-app-plan-cards)
+
+### Reduce the effort needed to understand information
+
+Renovation terms are often difficult to explain briefly. Misunderstandings during client conversations contributed to higher drop-off on some screens. We paired <b>images with short explanations</b> to make specialized terms and concepts easier to understand.
+
+[Explaining concepts through images and descriptions](#case-app-explanations)
+
+## Helping users decide with a simpler creation flow, clearer comparisons and recommendations
+
+The examples below show the main steps in a sales consultation. We reduced the number of steps, simplified entry points, combined related actions, set common choices as defaults and added decision support so users could reach a proposal they could present and close with less effort.
+
+### Streamline the workflow
+
+We walked through the process as users did to identify their needs and where they encountered friction. The simplest path was to <b>find their floor plan directly and begin designing and rendering</b>.
+
+[Shortening the process of finding a floor plan](#case-app-search)
+
+### Help users make decisions
+
+Renovation decisions involve many options, high perceived risk and users who often lack specialist knowledge. The interface helps narrow down the options so users can make decisions with more confidence.
+
+Recommendations, explanations in context, visual comparisons and guidance at each step help non-specialists make choices faster. Reducing the effort and stress involved helps users confirm proposals, generate renderings and move consultations forward.
+
+[Decision support](#case-app-decisions)
+
+### Make rendering easier
+
+We turned complex rendering settings into a straightforward flow. Fewer screen changes help users stay on task, defaults make choices easier, and background rendering gives users time to continue working.
+
+[Explaining concepts through images and descriptions](#case-app-rendering)
+
+## Adapting the interface and building a design system for a consistent experience across devices
+
+### Adapt the interface to each device
+
+We prioritized the core tasks for each device and adapted their layouts accordingly. Information density and interaction complexity vary by device.
+
+[Interfaces across devices](#case-app-devices)
+
+### Unify the visual language
+
+We defined shared design rules and standardized components across all three platforms. This made Homagine App feel consistent as users moved through their work across devices.
+
+[Design guidelines](#case-app-consistency)
+
+## Making time savings visible to show the product’s value
+
+### Make time savings visible
+
+Visual summaries quantify the time saved with the software and give users immediate feedback on how much more efficiently they can work.
+
+[Rendering efficiency feedback](#case-app-efficiency)
+
+### Intelligent features
+
+Working more efficiently helps small and medium-sized renovation companies offer more value to their customers. We built an AI sales assistant and real-time cost estimates to help staff run consultations more efficiently.
+
+[Intelligent features in the app](#case-app-business)
+
+*Results*
+
+## Project results and impact after launch
+
+As the company expanded its product line and its target customers changed, the website needed to communicate the brand, explain the product, convert leads and build trust. The website design focused on communicating the product’s value quickly, establishing credibility and helping visitors take the next step.
+
+One month after the website launched, core measures including conversion and seven-day retention met the targets set before the redesign. Customer-service follow-ups and on-site conversations indicated a 60% increase in satisfaction.
+
+[Project results](#case-app-results)
+
+*Lessons*
+
+## Completing the project gave me more confidence in my product design work
+
+The Homagine App project deepened my understanding of complex renovation SaaS workflows, design systems and collaboration across roles. Across the redesigns, I developed practical experience in defining standards, aligning the experience across devices and moving work forward with other teams. This helped us deliver the iterations and make later design decisions faster and more consistently.
+
+[Lessons from the project](#case-app-reflection)

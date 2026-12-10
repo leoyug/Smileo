@@ -4,55 +4,112 @@ description: "A personal visual inspiration library"
 projectType: "Chrome / Edge browser extension"
 role: "Product design, UI design, design system and development"
 tools: "Figma, Codex, Cursor"
-period: "2026–present"
+period: "2026–Present"
 downloadLabel: "Download Wispora v0.8.0 for Chrome / Edge"
 ---
-Wispora is a personal web inspiration library for design and development. I can save websites, articles and authors I want to follow, then find them again through covers, descriptions, tags and local search. Built with WXT, React and TypeScript, it stores data in the current browser without an account or a separate backend.
+## Keep useful references close at hand
 
-## Why I built it
+Wispora is the personal reference library I built for my design and development work. I can save websites, articles, and authors I want to follow, then find them again through covers, tags, or saved article text. The collection lives in the current browser and does not require an account.
 
-While designing and developing, I often find things worth returning to: a beautifully typeset website, an article explaining a technical detail clearly, or an author worth following. Saving a link is easy. Later, I usually remember roughly what problem it could solve, but not its name or where I put it.
+I worked on the product concept, interaction and visual design, brand, and design system, and used Codex and Cursor to help turn the design into a working browser extension.
 
-I wanted a tool that fit my way of working. Adding something should be simple and should not require a complete classification scheme first. Returning to it should let me recognize it through images and words, then narrow the field. My practical test is whether I can find something useful I previously saved within a minute of encountering a design or development need.
+## How do I put saved references back to work
 
-It is also a way to organize my taste and knowledge. Gathering scattered references makes recurring interests visible, along with the things I have saved but never actually used.
+I often come across something I want to use later: a well-typeset website or an article that explains a technical detail clearly. Saving the link takes seconds. By the time I need it, I may remember the problem it could solve but not its name or where I put it.
 
-## About the application
+I wanted fewer decisions when saving and more clues when looking things up. My target is to recover a useful reference within a minute, even when I only remember what I might use it for. That target still needs to be tested.
 
-I made Wispora a browser extension because most references turn up while browsing. Clicking its toolbar icon opens a quick-add panel on the current page; organizing and searching happen in the full workspace.
+## Separate content types from retrieval cues
 
-Content falls into websites, articles and followed sources, each emphasizing different information. Websites rely on covers and descriptions, articles on titles and sources, and followed sources on recognizable authors. Tags express subject, style, technology and purpose instead of cramming every dimension into an increasingly complicated taxonomy. Frequently used scopes and tag combinations can be saved as sidebar views.
+“This is an article” and “I could use this for a form redesign” are different clues. The first determines how to display the item; the second depends on what I am doing. Websites, articles, and followed sources give the library a stable structure. Tags describe subjects and uses, stars mark current priorities, and saved views keep recurring combinations close at hand.
 
-The workspace offers detailed cards, compact cards, detailed lists and compact lists. Covers suit visual exploration; lists help scan larger collections. Details let me edit titles, descriptions, tags and covers, with the previous search and position preserved when I return.
+| Cue | What it tells me |
+| --- | --- |
+| Content type | What kind of thing I saved |
+| Tag | Why I might want it later |
+| Star | What I need for the work in front of me |
+| Saved view | Which scope and tags I come back to |
 
-Business data is stored in IndexedDB through Dexie; interface preferences and small configuration values use extension storage. Readability extracts article bodies, DOMPurify cleans them, and the result becomes a readable local snapshot. MiniSearch searches titles, descriptions, domains, tags and saved bodies without waiting for AI.
+## Capture on the page and organize in the workspace
 
-AI is an optional organizing assistant. With a personal API key configured, it can fill in descriptions and suggest tags, but links are saved first while organization continues in the background. A user's description takes priority, followed by the page's own description, with AI filling gaps last. Later automation does not overwrite manual edits. Adding, editing and searching all work without AI.
+I kept the first prototype to two surfaces: a small capture panel on the page I am browsing and a full workspace for organizing, finding, and reading what I saved. The first should interrupt as little as possible. The second should give me enough information to recognize a reference later.
 
-Visually, I wanted something comfortable for extended browsing: warm gray backgrounds, compact typography and a small amount of brand orange. Semantic tokens unify color, type, corners and interaction states, with shared components based on Intent UI and React Aria. Color consistency between Figma and the browser received specific attention, using Display-P3 as the authoritative definition with an sRGB fallback.
+Starting with a browser extension kept the early scope small. I could test on-page capture and local retrieval before introducing accounts, sync, or a separate backend.
 
-The project is currently v0.8.0. Core local flows work, with backup, restore and content briefings added. Daily summaries and weekly briefings use only saved local information and retain their contents as generated for later reading. Full Chrome and Edge release acceptance is still planned.
+## Make one reference work end to end
 
-## Challenges
+I started with local saving, followed by page capture and snapshots, then worked on tags, layouts, and search. Once those pieces could work on their own, I added optional AI organization and local digests. At each step I could check the same thing: did the reference save, could I find it again, and could I open it?
 
-The difficult part was making addition light while keeping later processing reliable. A page's body may be inaccessible, its cover absent, or AI may time out. Putting all those steps before saving would make a routine action slow and fragile.
+Version 0.8.3 added URL cleanup and deduplication. It removes known tracking parameters while keeping the parts of the address that distinguish one piece of content from another.
 
-I separated saving from enrichment. The basic link, type and time enter the database first; other information is filled in gradually. Since an extension's background process can stop at any time, important tasks and states must be persisted rather than kept only in memory. These quiet details determine whether content survives closing the page or restarting the browser, and whether work can resume.
+## Use color and texture to signal what matters
 
-The quick-add panel also changed structure. An initial native browser popup clipped tag suggestions, while adjusting its height caused position jumps. I replaced it with a panel injected into the page on demand after a user click. Shadow DOM isolates its styles and lets suggestions extend beyond the panel. Keyboard interference, focus, closing and unloading also needed handling so the original page stayed usable.
+The saved pages bring their own images and colors, so I used warm grays and white surfaces behind them and gave titles, descriptions, and sources a clear hierarchy. Brand orange is reserved for actions and states such as adding and starring. Tags, filter options, and applied conditions can share a shape while using different fills to show what each one does.
 
-Search presented another challenge. Behind one input are the workspace's applied conditions, the search panel's draft conditions and temporarily opened details. Mixing them would change the workspace when someone merely tried a search or inspected an item.
+Shared rules for color, type, borders, and states carry through to the workspace, detail view, and capture panel. The brand color is defined in Display-P3 with an sRGB fallback.
 
-The search panel now lets people adjust type, time, tags and fields before previewing. Only View all results applies those conditions to the workspace. Canceling preserves the original context. The details need repeated refinement: whether input remains after returning, whether the list keeps its position, and which layer Escape closes first all affect continuity.
+## Use motion to show what just happened
 
-AI organization needs equally clear boundaries. Suggesting tags is easy; avoiding an expanding set of synonyms and protecting manual edits is harder. I track description sources, distinguish human and automated results, and allow retries. Otherwise automation simply creates more maintenance.
+I use motion where a state changes. During capture, a spinner becomes a checkmark to confirm completion. When I reorder saved views, neighboring items move aside to show where the dragged item will land. Each transition answers a specific question.
 
-## Reflection
+With reduced motion enabled, the state icon, text, and updated order still need to convey the same information.
 
-Wispora made me spend time asking how saved references can return to active work.
+## Save the link before enriching it
 
-Covers help me recognize a reference, descriptions remind me why I added it, tags and search narrow the field, and body snapshots preserve what I read. These abilities need to work together for collecting to become useful accumulation.
+When I capture a page from the toolbar, Wispora saves the link first, then fills in available metadata, artwork, and article text. Adding a URL by hand offers optional permission to fetch public site information. Declining that permission or encountering a fetch error leaves the saved link in place.
 
-Developing with Codex also let me test interactions and data flows beyond the design file. Many issues appear only in a working interface and real browsing: clipped suggestions, lost return positions and inconsistent colors across environments. A design system and clear product boundaries make those adjustments maintainable.
+AI organization is optional too. My description takes priority, followed by the page’s own description, with AI filling the remaining gap. Automated updates preserve manual changes. I can still add, edit, and find references without AI.
 
-I want to make this local tool dependable first. Real browsers and sustained use still need to verify reliable saving, usable retrieval and how much organizing time AI actually saves. Those answers should guide the next features.
+## Give the same library different levels of detail
+
+When I am looking for visual cues, I rely on covers. When I know roughly what I want, scanning more titles is faster for me. The workspace gives me detailed and compact versions of both cards and lists. I can switch between them without dropping the current filters or sort order.
+
+Different content also needs a different emphasis. Website cards give more room to artwork, articles prioritize titles and descriptions, and followed sources make the author easier to recognize.
+
+## Let people explore without losing their place
+
+Search covers titles, descriptions, domains, tags, and saved article text. If I remember a recently saved motion design site, I can narrow by type, date, and tag. If I remember a phrase from an article, I can search its local snapshot.
+
+The search panel keeps temporary conditions apart from the workspace. I can preview a result and return to my place. “View all results” applies the query to the workspace; canceling keeps the original workspace conditions. Edits or stars I deliberately make in a preview are still saved.
+
+1. Adjust filters and preview matching references inside the panel.
+2. Return from a reference to the same query and result position.
+3. Apply the full query, or close it and return to the original workspace.
+
+## Bring older references back into view
+
+Search helps when I know what I am looking for. Daily and weekly digests give me a reason to revisit saved material that I might otherwise forget. They are built from the local collection, and a weekly issue can bring back a few older references.
+
+An issue preserves what it contained when it was generated. Later changes to the original references do not rewrite the issue. This is a local reading flow without external trend feeds or background notifications.
+
+## Handle failure in both capture and background work
+
+The first browser popup clipped tag suggestions. Growing the popup to fit them made the panel jump. I replaced it with an on-page panel that opens on demand, isolating its styling and keyboard handling from the page. On protected browser pages where it cannot open, the extension opens the workspace instead.
+
+The browser can also stop the extension’s background process. Follow-up work needs to be recorded locally before it runs so it can resume later. When article text is unavailable, the interface needs to distinguish a saved link from a missing snapshot.
+
+One feedback gap remains: if capture fails after the link has already been stored, the panel can show only an error. The next step is to confirm the save separately from the enrichment failure and keep the saved item accessible.
+
+## Test the states that are easiest to lose
+
+Search has been checked in stages, with particular attention to applying and canceling filters, restoring focus and position after preview, and dismissing layers in the right order from the keyboard. Real extension testing also needs to cover restricted pages, denied permission, missing article text, and browser restarts. These situations reveal whether saving is truly independent from enrichment.
+
+Earlier checks cover specific interactions. They are not a substitute for full Chrome and Edge installation, upgrade, and sustained use testing.
+
+## The core local workflow is in place
+
+The project now supports capturing, organizing, browsing, searching, reading snapshots, and restoring backups locally. The core tasks work without AI. The code is at v0.8.3; the download on this page is the earlier v0.8.0 manual installation package.
+
+The project is still preparing for V1 verification. The one-minute retrieval target and time saved by AI are not measured outcomes.
+
+## Keep retrieval useful as the library grows
+
+With a small collection, remembering a title or domain is often enough. As it grows, I need to know what happens when I remember only the intended use: do descriptions capture why I saved something, do near-duplicate tags split useful results, and does an empty search suggest what to try next? Four layouts cannot make up for a poor default.
+
+Local storage also makes backup, recovery, and permission boundaries more important. I want installation, saving, and recovery into a fresh browser profile to be dependable before recommending the extension more widely.
+
+## Let one retrieval task guide the next decision
+
+I now use a simple question to decide what to work on next: can a saved reference make it back into the project I need it for? I want to verify saving, recovery, and search in real browsers, then see which cues actually help during sustained use.
+
+Those observations can guide decisions about more complex search or sync. For now, I would rather make the default path and failure feedback clear.
