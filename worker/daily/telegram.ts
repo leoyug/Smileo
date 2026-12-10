@@ -1,4 +1,5 @@
 import { dailyEntryPath, dailyLink } from "../../src/lib/daily";
+import { bilibiliPreview } from "./bilibili";
 import { matchesSecret } from "../auth";
 import { isDailyId, type DailyContent } from "./store";
 
@@ -23,6 +24,8 @@ type Message = {
   date: number;
   edit_date?: number;
   text?: string;
+  caption?: string;
+  caption_entities?: Entity[];
   entities?: Entity[];
   reply_to_message?: { message_id: number };
 };
@@ -162,7 +165,7 @@ export async function handleDailyWebhook(request: Request, env: Env & DailyTeleg
     return new Response(null, { status: 204 });
   }
   const edited = Boolean(update.edited_message);
-  const text = message.text;
+  const text = message.text ?? message.caption;
   if (typeof text !== "string" || !text.trim()) {
     if (!edited) await telegram.message("发送文字或链接即可发布动态。", { reply_to: message.message_id });
     return new Response(null, { status: 204 });
@@ -181,12 +184,27 @@ export async function handleDailyWebhook(request: Request, env: Env & DailyTeleg
     }
     return new Response(null, { status: 204 });
   }
+  const revision = (message.edit_date ?? message.date) * 1000;
   if (message.reply_to_message) {
+    const key = `${ownerId}:${message.reply_to_message.message_id}`;
+    const link = await store.telegramLink(key);
+    if (link?.url) {
+      const preview = link.title && link.summary ? null : await bilibiliPreview(link.url);
+      const result = await store.saveLinkNote(key, link.url, message.message_id, text.trim(), preview, revision, update.update_id, edited);
+      if (result) {
+        await telegram.message("已更新原链接动态", {
+          reply_to: message.message_id, inline_keyboard: [entryButtons(origin, result.id)],
+        });
+      } else if (!edited && link.body) {
+        await telegram.message("原动态已有正文。可以编辑原消息，或编辑之前发送的点评。", { reply_to: message.message_id });
+      }
+      return new Response(null, { status: 204 });
+    }
     const result = await store.saveCandidateNote(message.reply_to_message.message_id, message.message_id, text.trim(),
       (message.edit_date ?? message.date) * 1000, update.update_id, edited);
     if (result || !edited) {
       const status = result?.state === "published" ? "已更新点评" : result ? "已保存点评，可以点「发布」。"
-        : "点评可添加到待发布卡片。要发布新动态，请发送一条独立消息。";
+        : "回复原链接可为同一条动态添加点评。要发布新动态，请把文案和链接放在同一条消息里发送。";
       const buttons = result?.state === "published" ? entryButtons(origin, result.id)
         : result ? candidateButtons(result.id) : null;
       await telegram.message(status, {
@@ -197,8 +215,9 @@ export async function handleDailyWebhook(request: Request, env: Env & DailyTeleg
     return new Response(null, { status: 204 });
   }
 
-  const revision = (message.edit_date ?? message.date) * 1000;
-  const result = await store.saveMessage(`${ownerId}:${message.message_id}`, messageContent(text, message.entities),
+  const content = messageContent(text, message.entities ?? message.caption_entities);
+  const preview = await bilibiliPreview(content.url);
+  const result = await store.saveMessage(`${ownerId}:${message.message_id}`, { ...content, ...preview },
     message.date * 1000, revision, update.update_id, edited);
   if (result) {
     await telegram.message(result.edited ? "已更新" : "已发布", {

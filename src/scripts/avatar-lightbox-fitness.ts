@@ -11,9 +11,14 @@ export function bindAvatarFitness(dialog: HTMLDialogElement) {
 
   const steps = card.querySelector("[data-fitness-steps]");
   const stepsUnit = card.querySelector<HTMLElement>("[data-fitness-steps-unit]");
-  if (!steps || !stepsUnit) return;
+  const date = card.querySelector<HTMLTimeElement>("[data-fitness-date]");
+  if (!steps || !stepsUnit || !date) return;
 
-  const number = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 1 });
+  const locale = document.documentElement.lang;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const siteYear = new Intl.DateTimeFormat("en", { timeZone: "Asia/Shanghai", year: "numeric" });
+  const monthDay = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "short", day: "numeric" });
+  const fullDate = new Intl.DateTimeFormat(locale, { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
   const formatValue = (value: number | null) => value === null ? "—" : number.format(value);
 
   const render = (snapshot: FitnessSnapshot | null) => {
@@ -40,6 +45,18 @@ export function bindAvatarFitness(dialog: HTMLDialogElement) {
 
     steps.textContent = formatValue(snapshot?.steps ?? null);
     stepsUnit.hidden = snapshot?.steps == null;
+
+    const recordDate = snapshot?.date ?? "";
+    const day = new Date(`${recordDate}T00:00:00Z`);
+    date.hidden = !Number.isFinite(day.getTime());
+    if (date.hidden) {
+      date.removeAttribute("datetime");
+      date.textContent = "";
+    } else {
+      date.dateTime = recordDate;
+      const formatter = recordDate.startsWith(siteYear.format() + "-") ? monthDay : fullDate;
+      date.textContent = formatter.format(day);
+    }
   };
 
   return async (signal: AbortSignal) => {

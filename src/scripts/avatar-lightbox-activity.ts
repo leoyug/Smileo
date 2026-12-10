@@ -39,10 +39,20 @@ function createActivityRows(template: HTMLTemplateElement, entries: DailyPage["e
     const url = dailyLink(entry.url ?? "");
     if (url) {
       link.href = url.href;
-      link.querySelector("[data-daily-link-title]")!.textContent = entry.title || url.hostname;
-      const domain = link.querySelector<HTMLElement>("[data-daily-link-domain]")!;
-      domain.textContent = url.hostname;
-      domain.hidden = !entry.title;
+      link.querySelector("[data-daily-link-domain]")!.textContent = url.hostname;
+      const title = link.querySelector<HTMLElement>("[data-daily-link-title]")!;
+      title.textContent = entry.title ?? "";
+      title.hidden = !entry.title;
+      const summary = link.querySelector<HTMLElement>("[data-daily-link-summary]")!;
+      summary.textContent = entry.summary ?? "";
+      summary.hidden = !entry.summary;
+      const image = link.querySelector<HTMLImageElement>("[data-daily-link-image]")!;
+      const imageUrl = dailyLink(entry.image ?? "");
+      if (imageUrl?.protocol === "https:") {
+        image.addEventListener("error", () => { image.hidden = true; }, { once: true });
+        image.hidden = false;
+        image.src = imageUrl.href;
+      }
     }
     link.hidden = !url;
     rows.append(row);

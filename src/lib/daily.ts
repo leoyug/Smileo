@@ -5,6 +5,8 @@ export interface DailyEntry {
   body: string;
   url: string | null;
   title: string | null;
+  summary?: string | null;
+  image?: string | null;
   publishedAt: number;
 }
 

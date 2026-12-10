@@ -159,7 +159,7 @@ node --env-file=.dev.vars.site scripts/daily/telegram.mjs install
 node --env-file=.dev.vars.site scripts/daily/telegram.mjs status
 ```
 
-在 Bot 私聊发一条独立的文字或链接，回执可直接查看和撤回。编辑原消息会更新正文。发送 `/recent` 可以找回最近五条发布记录。只有 Bot 回执里的「撤回」按钮会下架网站动态。
+在 Bot 私聊把文案和链接写在同一条消息里发送，或用 Telegram 的「回复」对原链接补充点评。直接发送两条独立消息会生成两条动态。哔哩哔哩的公开视频链接可附带标题、摘要和封面。回执可直接查看和撤回。编辑原消息会更新正文。发送 `/recent` 可以找回最近五条发布记录。只有 Bot 回执里的「撤回」按钮会下架网站动态。
 
 Cloudflare 每天北京时间 09:00 检查本站文章 RSS 和 GitHub 的公开 Star。首次成功读取各来源时记下已有记录，从后续新增条目开始发送候选。如果 GitHub 的匿名请求持续限流，可在同一密钥文件配置 `DAILY_GITHUB_TOKEN` 后部署。回复候选卡片可以添加点评，点「发布」后才公开，点「忽略」会关闭该候选。
 

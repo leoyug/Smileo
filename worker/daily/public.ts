@@ -17,8 +17,13 @@ function renderEntry(entry: DailyEntry, permalink: boolean) {
   const meta = permalink
     ? `<a class="text-link text-link--fade" href="${dailyEntryPath(entry.id)}">${time}</a>` : time;
   const body = entry.body ? `<p class="daily__body">${escapeHtml(entry.body)}</p>` : "";
+  const image = dailyLink(entry.image ?? "");
+  const title = entry.title ? `<span>${escapeHtml(entry.title)}</span>` : "";
+  const summary = entry.summary ? `<small class="daily__link-summary">${escapeHtml(entry.summary)}</small>` : "";
+  const thumbnail = image?.protocol === "https:"
+    ? `<img src="${escapeHtml(image.href)}" alt="" width="112" height="63" loading="lazy" referrerpolicy="no-referrer">` : "";
   const link = url
-    ? `<a class="daily__link text-link text-link--fade" href="${escapeHtml(url.href)}">${escapeHtml(entry.title || url.hostname)}${entry.title ? `<small>${escapeHtml(url.hostname)}</small>` : ""}</a>`
+    ? `<a class="daily__link" href="${escapeHtml(url.href)}"><span class="daily__link-copy"><small>${escapeHtml(url.hostname)}</small>${title}${summary}</span>${thumbnail}</a>`
     : "";
   return `<article class="daily__entry"><div class="daily__date">${meta}</div>${body}${link}</article>`;
 }

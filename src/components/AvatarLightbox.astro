@@ -20,7 +20,7 @@ const ringLayout = {
 const dailyPreview = {
   entries: [
     { id: "example-1", body: "示例 · 今天整理了最近几个界面的设计笔记，记下了两个以后还想试试的细节。", url: null, title: null, publishedAt: Date.parse("2026-11-26T04:25:00Z") },
-    { id: "example-2", body: "示例 · 分享一个阅读链接。", url: "https://example.com", title: "一则链接分享", publishedAt: Date.parse("2026-11-24T08:12:00Z") },
+    { id: "example-2", body: "示例 · 分享一个阅读链接。", url: "https://example.com", title: "一则链接分享", summary: "一份值得保留的阅读笔记。", publishedAt: Date.parse("2026-11-24T08:12:00Z") },
     { id: "example-3", body: "示例 · 上个月的记录。", url: null, title: null, publishedAt: Date.parse("2026-10-28T12:27:00Z") },
   ],
   nextCursor: null,
@@ -94,10 +94,13 @@ const dailyPreview = {
                 <li data-fitness-value={name} hidden>{ringLayout[name].label} <span></span></li>
               ))}
             </ul>
-            <p class="avatar-lightbox__steps">
-              <img src={`${assets}/steps.svg`} alt="" width="24" height="24" loading="lazy" />
-              <span data-fitness-steps>—</span><span class="sr-only" data-fitness-steps-unit hidden>步</span>
-            </p>
+            <div class="avatar-lightbox__fitness-footer">
+              <time class="avatar-lightbox__fitness-date" data-fitness-date hidden></time>
+              <p class="avatar-lightbox__steps">
+                <img src={`${assets}/steps.svg`} alt="" width="24" height="24" loading="lazy" />
+                <span data-fitness-steps>—</span><span class="sr-only" data-fitness-steps-unit hidden>步</span>
+              </p>
+            </div>
           </div>
         </Card>
         <div class="avatar-lightbox__location avatar-lightbox__module" data-avatar-clock role="group" aria-label="时区与概略位置">
@@ -149,7 +152,12 @@ const dailyPreview = {
                 <div class="avatar-lightbox__activity-copy">
                   <p data-daily-body></p>
                   <TextLink href="/daily/" class="avatar-lightbox__reading-preview" data-daily-link>
-                    <span data-daily-link-title></span><small data-daily-link-domain></small>
+                    <span class="avatar-lightbox__reading-preview-copy">
+                      <small data-daily-link-domain></small>
+                      <span data-daily-link-title hidden></span>
+                      <small data-daily-link-summary hidden></small>
+                    </span>
+                    <img data-daily-link-image alt="" width="112" height="63" loading="lazy" referrerpolicy="no-referrer" hidden />
                   </TextLink>
                   <TextLink href="/daily/" class="avatar-lightbox__activity-more" data-daily-read>阅读完整动态</TextLink>
                 </div>
@@ -815,10 +823,25 @@ const dailyPreview = {
   .avatar-lightbox__ring image { visibility: hidden; }
   .avatar-lightbox__ring[data-progress] image { visibility: visible; }
 
-  .avatar-lightbox__steps {
+  .avatar-lightbox__fitness-footer {
     display: flex;
     align-items: center;
-    align-self: flex-end;
+    align-self: stretch;
+    gap: var(--space-2);
+  }
+
+  .avatar-lightbox__fitness-date {
+    color: var(--color-avatar-lightbox-caption);
+    font-family: system-ui, sans-serif;
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+  }
+
+  .avatar-lightbox__steps {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-inline-start: auto;
     gap: var(--space-1);
     color: var(--color-avatar-lightbox-text);
     font-size: calc(var(--text-lead) + .125rem);
@@ -893,16 +916,51 @@ const dailyPreview = {
   .avatar-lightbox__activity-copy [data-daily-body] { white-space: pre-wrap; }
 
   .avatar-lightbox__reading-preview {
-    display: inline-flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0 var(--space-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    justify-self: stretch;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-avatar-lightbox-line);
+    border-radius: var(--radius-sm);
     color: var(--color-avatar-lightbox-text);
+    text-decoration: none;
+  }
+
+  .avatar-lightbox__reading-preview:hover,
+  .avatar-lightbox__reading-preview:focus-visible {
+    border-color: var(--color-avatar-lightbox-caption);
+    text-decoration: none;
+  }
+
+  .avatar-lightbox__reading-preview[hidden] { display: none; }
+
+  .avatar-lightbox__reading-preview-copy {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-1);
   }
 
   .avatar-lightbox__reading-preview small {
     color: var(--color-avatar-lightbox-copy);
     font-size: var(--text-meta);
+  }
+
+  .avatar-lightbox__reading-preview [data-daily-link-summary]:not([hidden]) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .avatar-lightbox__reading-preview img {
+    width: min(30%, 7rem);
+    height: auto;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xs);
+    object-fit: cover;
   }
 
   @media (width < 45rem) {

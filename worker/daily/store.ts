@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { dailyPageSize, type DailyEntry, type DailyPage } from "../../src/lib/daily";
 
 export type DailySource = "rss" | "github";
-export type DailyContent = Pick<DailyEntry, "body" | "url" | "title">;
+export type DailyContent = Pick<DailyEntry, "body" | "url" | "title" | "summary" | "image">;
 type DailyState = "candidate" | "published" | "ignored" | "withdrawn";
 
 export interface Candidate {
@@ -20,6 +20,7 @@ interface DailyRow extends Record<string, SqlStorageValue> {
   title: string | null;
   source: DailySource | "telegram";
   summary: string | null;
+  image: string | null;
   state: DailyState;
   published_at: number | null;
   revision_at: number | null;
@@ -44,7 +45,7 @@ export function parseDailyCursor(value: string) {
 }
 
 function publicEntry(row: DailyRow): DailyEntry {
-  return { id: row.id, body: row.body, url: row.url, title: row.title, publishedAt: row.published_at! };
+  return { id: row.id, body: row.body, url: row.url, title: row.title, summary: row.summary, image: row.image, publishedAt: row.published_at! };
 }
 
 export class Daily extends DurableObject<Env> {
@@ -61,6 +62,7 @@ export class Daily extends DurableObject<Env> {
         url TEXT,
         title TEXT,
         summary TEXT,
+        image TEXT,
         published_at INTEGER,
         revision_at INTEGER,
         revision_id INTEGER,
@@ -71,6 +73,9 @@ export class Daily extends DurableObject<Env> {
         UNIQUE (source, source_key)
       )
     `);
+    if (![...sql.exec<{ name: string }>("PRAGMA table_info(daily_entries)")].some(column => column.name === "image")) {
+      sql.exec("ALTER TABLE daily_entries ADD COLUMN image TEXT");
+    }
     sql.exec("CREATE INDEX IF NOT EXISTS daily_published ON daily_entries (state, published_at DESC, id DESC)");
     sql.exec("CREATE TABLE IF NOT EXISTS daily_sources (source TEXT PRIMARY KEY, watermark INTEGER NOT NULL)");
   }
@@ -103,19 +108,40 @@ export class Daily extends DurableObject<Env> {
         }
         if (!edited || revision < row.revision_at!
           || (revision === row.revision_at && updateId < row.revision_id!)) return null;
-        sql.exec("UPDATE daily_entries SET body = ?, url = ?, title = ?, revision_at = ?, revision_id = ?, receipt_pending = 1 WHERE id = ?",
-          content.body, content.url, content.title, revision, updateId, row.id);
+        sql.exec("UPDATE daily_entries SET body = ?, url = ?, title = ?, summary = ?, image = ?, note_message_id = NULL, revision_at = ?, revision_id = ?, receipt_pending = 1 WHERE id = ?",
+          content.body, content.url, content.title, content.summary ?? null, content.image ?? null, revision, updateId, row.id);
         return { id: row.id, edited: true };
       }
       if (edited) return null;
 
       const id = crypto.randomUUID();
       sql.exec(`
-        INSERT INTO daily_entries (id, source, source_key, state, body, url, title, published_at, revision_at, revision_id, receipt_pending)
-        VALUES (?, 'telegram', ?, 'published', ?, ?, ?, ?, ?, ?, 1)
-      `, id, key, content.body, content.url, content.title, time, revision, updateId);
+        INSERT INTO daily_entries (id, source, source_key, state, body, url, title, summary, image, published_at, revision_at, revision_id, receipt_pending)
+        VALUES (?, 'telegram', ?, 'published', ?, ?, ?, ?, ?, ?, ?, ?, 1)
+      `, id, key, content.body, content.url, content.title, content.summary ?? null, content.image ?? null, time, revision, updateId);
       return { id, edited: false };
     });
+  }
+
+  telegramLink(key: string) {
+    const row = this.ctx.storage.sql.exec<DailyRow>(
+      "SELECT * FROM daily_entries WHERE source = 'telegram' AND source_key = ? AND state = 'published' AND url IS NOT NULL",
+      key,
+    ).toArray()[0];
+    return row ? publicEntry(row) : null;
+  }
+
+  saveLinkNote(key: string, url: string, messageId: number, note: string, preview: Pick<DailyContent, "title" | "summary" | "image"> | null, revision: number, updateId: number, edited: boolean) {
+    return this.ctx.storage.sql.exec<{ id: string }>(
+      `UPDATE daily_entries SET body = ?, note_message_id = ?, revision_at = ?, revision_id = ?,
+         title = COALESCE(?, title), summary = COALESCE(?, summary), image = COALESCE(?, image)
+       WHERE source = 'telegram' AND source_key = ? AND url = ? AND state = 'published'
+         AND (body = '' OR note_message_id IS NOT NULL)
+         AND (? = 0 OR note_message_id = ?) AND (revision_at, revision_id) < (?, ?)
+       RETURNING id`,
+      note, messageId, revision, updateId, preview?.title ?? null, preview?.summary ?? null, preview?.image ?? null,
+      key, url, Number(edited), messageId, revision, updateId,
+    ).toArray()[0] ?? null;
   }
 
   markReceiptSent(id: string, revision: number, updateId: number) {
