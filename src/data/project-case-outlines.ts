@@ -41,9 +41,9 @@ const yiwoModules = [
     title: "设计策略", english: "Design Strategy",
     chapters: [
       { slug: "自适应布局与栅格系统", text: "栅格系统", english: "Grid System" },
-      { slug: "构建一个轻量易用的设计系统", text: "设计系统", english: "Design System" },
+      { slug: "构建一个轻量易用的设计系统", text: "设计系统", english: "Design System", legacySlugs: ["让素材配置有清晰的层次和效果参照", "用共同规则连接不同的工作任务"] },
       { slug: "导航轻量化设计信息降噪", text: "导航轻量化", english: "Simplified Navigation" },
-      { slug: "方案管理优化提升操作效率", text: "方案管理", english: "Plan Management" },
+      { slug: "方案管理优化提升操作效率", text: "方案管理", english: "Plan Management", legacySlugs: ["把高频操作放在目标旁边"] },
       { slug: "高效管理业务数据", text: "业务数据", english: "Business Reports" },
       { slug: "空状态页面", text: "情感化设计", english: "Emotional Design" },
     ],
@@ -52,7 +52,7 @@ const yiwoModules = [
     title: "成果展示", english: "Outcomes",
     chapters: [
       { slug: "最终页面", text: "最终页面", english: "Final Screens" },
-      { slug: "收获用户及数据正向反馈", text: "收获反馈", english: "Feedback" },
+      { slug: "收获用户及数据正向反馈", text: "收获反馈", english: "Feedback", legacySlugs: ["设计回顾"] },
     ],
   },
 ];

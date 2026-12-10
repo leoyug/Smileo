@@ -143,8 +143,7 @@
 }
 
 .project-media-tabs--scenarios .project-media-tabs__pill,
-.project-media-tabs--scenarios .project-media-tabs__panels > [aria-hidden="true"],
-.project-media-tabs--scenarios:not([data-ready]) .project-media-tabs__panels > :not(:first-child) {
+.project-media-tabs--scenarios[data-ready] .project-media-tabs__panels > [aria-hidden="true"] {
   display: none;
 }
 

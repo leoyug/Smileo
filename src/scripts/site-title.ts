@@ -37,7 +37,14 @@ export const setTitleLanguage = (language: Language) => {
     sessionStorage.setItem("incessant-language-scroll", JSON.stringify({ path: withoutLanguage(location.pathname), y: scrollY, language }));
   } catch { /* Navigation does not depend on browser storage. */ }
   const url = new URL(location.href);
-  url.pathname = location.pathname.startsWith('/design-system') ? languagePath('/', language) : languagePath(location.pathname, language);
+  let destination = location.pathname;
+  if (destination.startsWith('/design-system')) destination = '/';
+  if (language === 'en' && /^\/daily\/[^/]+\/?$/.test(destination)) {
+    destination = '/daily/';
+    url.search = '';
+    url.hash = '';
+  }
+  url.pathname = languagePath(destination, language);
   location.assign(url.href);
 };
 
