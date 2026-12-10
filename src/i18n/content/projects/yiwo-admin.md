@@ -80,7 +80,7 @@ I also established a shared illustration style using warm whites, mint green, an
 
 [Empty-state examples](#case-empty-states)
 
-## Reviewing requirements surfaced the main problems
+## Redesigned admin screens
 
 The redesign gave Yiwo Renovation Admin new screens and a more consistent UI system that could keep growing. The resulting product was easier to use and had a more cohesive appearance.
 
