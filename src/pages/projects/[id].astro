@@ -70,9 +70,9 @@ const description = isZhaichangxiangApp && !/[。！？]$/.test(entry.data.descr
             </svg>
           </a>
         )}
-        {isZhaichangxiangWebsite && entry.data.website && (
-          <Button href={entry.data.website} size="small" class="project-website-visit">
-            访问网站
+        {isZhaichangxiangWebsite && (
+          <Button href={import.meta.env.DEV ? "/previews/zhaichangxiang/index.html" : "/previews/zhaichangxiang/"} size="small" class="project-website-visit" data-astro-reload>
+            预览页面
             <span class="project-website-visit__icon" aria-hidden="true"></span>
           </Button>
         )}
