@@ -1,5 +1,10 @@
 ---
 import { projectCaseSlotLink, renderProjectCaseBody } from "../../lib/project-case-slots";
+import { renderProjectCaseHeadings } from "../../lib/project-case-headings";
+import type { ProjectCaseOutline } from "../../data/project-case-outlines";
+
+interface Props { outline?: ProjectCaseOutline; }
+const { outline } = Astro.props;
 
 const source = await Astro.slots.render("default") ?? "";
 const slots = new Map<string, string>();
@@ -8,9 +13,10 @@ for (const [, name] of source.matchAll(projectCaseSlotLink)) {
   if (media == null) throw new Error(`Missing project case slot: ${name}`);
   slots.set(name, media);
 }
+const body = renderProjectCaseBody(source, slots);
 ---
 
-<div class="article__body" id="content" data-route-enter-body set:html={renderProjectCaseBody(source, slots)} />
+<div class:list={["article__body", { "article__body--case-headings": outline }]} id="content" data-route-enter-body set:html={outline ? renderProjectCaseHeadings(body, outline) : body} />
 
 <style>
   .article__body > :global(.project-case-label) {
@@ -26,7 +32,6 @@ for (const [, name] of source.matchAll(projectCaseSlotLink)) {
     letter-spacing: .05em;
   }
 
-  :global([data-project-id="zhaichangxiang-website"]) .article__body > :global(.project-case-label),
   .article__body > :global(.project-case-label:has(+ h2 + .app-goals__copy)) {
     margin-block-end: var(--space-3);
   }

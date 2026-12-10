@@ -3,9 +3,10 @@ import Card from "../../Card.astro";
 
 interface Props {
   variant: "problems" | "directions";
+  problems?: { title: string; copy: string }[];
 }
 
-const { variant } = Astro.props;
+const { variant, problems } = Astro.props;
 const directions = variant === "directions";
 const outlinePath = "/assets/figma/yiwo-admin/directions";
 const cards = {
@@ -21,10 +22,11 @@ const cards = {
     { title: "提升品牌感，增强识别度", copy: "加强品牌融入，适度加入情感化设计。以安全稳定为基础，精细化提升用户体验。" },
   ],
 };
+const items = variant === "problems" ? problems ?? cards.problems : cards.directions;
 ---
 
 <ol class:list={["yiwo-decision-cards", `yiwo-decision-cards--${variant}`]} role="list">
-  {cards[variant].map(({ title, copy }, index) => {
+  {items.map(({ title, copy }, index) => {
     const number = String(index + 1).padStart(2, "0");
     // These Figma outlines depict the fixed Chinese copy without shipping font files.
     const outlines = directions && {
@@ -74,7 +76,7 @@ const cards = {
     gap: var(--space-3);
     padding: var(--space-4);
     border: 0;
-    background: var(--yiwo-stage);
+    background: var(--yiwo-stage, var(--color-surface));
     color: var(--color-ink);
     font-family: "PingFang SC", "Microsoft YaHei", var(--font-sans);
   }

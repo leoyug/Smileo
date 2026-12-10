@@ -1527,7 +1527,7 @@ html[data-theme-transition="circle-blur"] * {
     padding: var(--space-3);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     color: var(--color-faint);
     font-size: 14px;
     line-height: 20px;
@@ -1639,6 +1639,10 @@ html[data-theme-transition="circle-blur"] * {
     width: var(--detail-toc-width);
   }
 
+  .detail-toc--reading:not(:has(> nav)) .detail-toc__action-label {
+    display: none;
+  }
+
   .detail-toc--reading .detail-toc__list {
     display: flex;
     flex-direction: column;
@@ -1659,7 +1663,7 @@ html[data-theme-transition="circle-blur"] * {
     min-width: 0;
     min-height: calc(var(--space-8) + var(--space-3));
     padding-block: calc(var(--space-3) - var(--space-1) / 2);
-    /* Keep 44px targets with compact 22px text lines. */
+    /* Keep 44px targets around compact text lines. */
     margin-block: calc(-1 * var(--space-1));
     padding-left: 0;
     color: var(--color-subtle);
@@ -1685,8 +1689,65 @@ html[data-theme-transition="circle-blur"] * {
     transform: none;
   }
 
+  .detail-toc--article .detail-toc__label {
+    font-size: var(--text-detail-toc-compact);
+    line-height: var(--space-5);
+  }
+
+  .detail-toc--article .detail-toc__label:lang(en) {
+    line-height: calc(var(--space-4) + var(--space-1) / 2);
+  }
+
   .detail-toc--reading .detail-toc__link:is(.is-active, :focus-visible) .detail-toc__label {
     transform: none;
+  }
+
+  .detail-toc__list--grouped {
+    --detail-toc-item-gap: calc(var(--space-2) + var(--space-1) / 2);
+    gap: var(--space-4);
+  }
+
+  .detail-toc--reading .detail-toc__list--grouped > .detail-toc__group,
+  .detail-toc__group-items {
+    display: grid;
+    gap: var(--detail-toc-item-gap);
+  }
+
+  .detail-toc__group-items {
+    list-style: none;
+  }
+
+  .detail-toc__group-items > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  .detail-toc--reading :where(.detail-toc__group-items) .detail-toc__link {
+    /* Desktop directory links share the 10px gap without overlapping their 30px targets. */
+    min-block-size: calc(var(--space-5) + var(--detail-toc-item-gap));
+    margin-block: calc(var(--detail-toc-item-gap) / -2);
+    padding-block: calc(var(--detail-toc-item-gap) / 2);
+    color: var(--color-faint);
+  }
+
+  .detail-toc__group-title {
+    color: var(--color-faint);
+    font: var(--weight-regular) var(--text-body)/var(--space-4) var(--font-section-heading);
+    opacity: .6;
+  }
+
+  .detail-toc__group-title:lang(en) {
+    font-size: var(--text-meta);
+    text-transform: uppercase;
+  }
+
+  .detail-toc--reading .detail-toc__group-items .detail-toc__label {
+    font: var(--weight-regular) var(--text-detail-toc-compact)/var(--space-5) "PingFang SC", var(--font-sans);
+  }
+
+  .detail-toc--reading .detail-toc__group-items .detail-toc__label:lang(en) {
+    font-family: var(--font-sans);
+    text-transform: capitalize;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1856,10 +1917,6 @@ html[data-theme-transition="circle-blur"] * {
     letter-spacing: 0;
   }
 
-  html:lang(zh) .content-detail[data-detail-page] > header h1 {
-    font-family: var(--font-detail-heading-zh);
-  }
-
   .content-detail[data-detail-page] .article-subtitle {
     max-width: none;
     margin-top: var(--space-4);
@@ -1924,6 +1981,10 @@ html[data-theme-transition="circle-blur"] * {
     line-height: var(--space-6);
   }
 
+  .content-detail[data-project-id="yiwo-admin"] .project-subtitle {
+    max-inline-size: none;
+  }
+
   .content-detail[data-detail-page] .detail-facts--project {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1966,7 +2027,7 @@ html[data-theme-transition="circle-blur"] * {
   .detail-facts--project [data-project-fact-list] {
     white-space: pre-line;
   }
-  .content-detail[data-detail-page].content-detail--project-case :is(h1, .article__body h2) {
+  .content-detail[data-detail-page].content-detail--project-case .article__body h2 {
     font-weight: var(--weight-bold);
   }
 
@@ -2019,9 +2080,44 @@ html[data-theme-transition="circle-blur"] * {
     margin-top: var(--space-1);
   }
 
+  .detail-toc--article .detail-toc__label,
+  .content-detail[data-detail-page] > header h1,
   .content-detail[data-detail-page="article"] .article__body :is(h2, h3, h4, h5, h6) {
-    font-family: var(--font-heading);
+    font-family: var(--font-detail-heading);
     font-weight: var(--weight-bold);
+  }
+
+  .detail-toc--article .detail-toc__label:lang(en),
+  .content-detail[data-detail-page] > header h1:lang(en),
+  .content-detail[data-detail-page="article"] .article__body :is(h2, h3, h4, h5, h6):lang(en) {
+    font-weight: var(--weight-medium);
+  }
+
+  .content-detail[data-detail-page="article"] .article__body :is(h2, h3, h4, h5, h6) {
+    scroll-margin-block-start: var(--space-12);
+  }
+
+  :is(.app-case-figure, .website-case-figure) {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  :is(.app-case-figure, .website-case-figure) > figcaption {
+    color: var(--color-muted);
+    font: var(--weight-regular) var(--text-meta)/var(--space-4) var(--font-sans);
+    text-align: center;
+  }
+
+  :is(.app-case-figure, .website-case-figure) > figcaption:lang(zh) {
+    font-family: "PingFang SC", var(--font-sans);
+  }
+
+  .content-detail[data-detail-page="article"] .article__body :is(h2, h3, h4, h5, h6):target,
+  .content-detail[data-detail-page="project"] .article__body--case-headings > h2[data-case-chapter]:is(:target, :has(.project-case-chapter-alias:target)) {
+    /* Fragment scrolling measures the target while its entrance animation may still be running. */
+    transform: none !important;
   }
 
   .content-detail[data-detail-page] .article__body > :is(h2, h3, h4, h5, h6):first-child {
@@ -2040,6 +2136,139 @@ html[data-theme-transition="circle-blur"] * {
     :where([data-case-slot], figure, blockquote, pre, table, img, picture, .article-image-zoom-trigger, p:has(> :is(img, picture, .article-image-zoom-trigger):only-child)) +
     :is(p, h2, h3, h4, h5, h6, ul, ol, .app-goals__copy) {
     margin-block-start: var(--space-6);
+  }
+
+  @font-face {
+    font-family: "Chill Jinshu Song App";
+    src: url("/fonts/chill-jinshu-song/bold-app-headings.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .content-detail[data-detail-page="project"] .article__body--case-headings {
+    margin-block-start: var(--space-20);
+  }
+
+  .content-detail[data-detail-page="project"] .article__body--case-headings > p,
+  .content-detail[data-detail-page="project"] .article__body--case-headings > .app-goals__copy > p {
+    line-height: calc(var(--space-6) + var(--space-1) / 2);
+  }
+
+  .content-detail[data-detail-page="project"] .article__body--case-headings > :is(p, [data-case-slot]) + h3 {
+    margin-block-start: var(--space-16);
+  }
+
+  .content-detail[data-detail-page="project"] .article__body--case-headings > :is(p, .app-goals__copy) + [data-case-slot] {
+    margin-block-start: var(--space-8);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > .project-case-module {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block-start: var(--space-20);
+    color: var(--color-faint);
+    font: var(--weight-regular) var(--text-body)/var(--space-5) var(--font-section-heading);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > .project-case-module:first-child {
+    margin-block-start: 0;
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > .project-case-module:lang(en) {
+    font-size: var(--text-tab);
+    text-transform: uppercase;
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > .project-case-module::after {
+    content: "";
+    flex: 1;
+    block-size: .5px;
+    background: light-dark(var(--color-line), var(--color-leader));
+    mask: url("/assets/figma/zhaichangxiang-app/module-divider.svg") left center no-repeat;
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > h2[data-case-chapter] {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-16);
+    scroll-margin-block-start: var(--space-16);
+  }
+
+  .content-detail[data-project-id="zhaichangxiang-website"] h2[data-case-chapter] {
+    position: relative;
+  }
+
+  .content-detail[data-project-id="zhaichangxiang-website"] .project-case-chapter-title {
+    text-wrap: balance;
+  }
+
+  .project-case-chapter-alias {
+    position: absolute;
+    inset-block-start: 0;
+    scroll-margin-block-start: var(--space-16);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > .project-case-module + h2[data-case-chapter] {
+    margin-block-start: var(--space-6);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > h2[data-case-chapter]:lang(zh) {
+    font-family: var(--project-case-heading-font, "Chill Jinshu Song App", var(--font-heading));
+  }
+
+  .content-detail:is([data-project-id="yiwo-admin"], [data-project-id="zhaichangxiang-website"]) {
+    --project-case-heading-font: var(--font-detail-heading);
+  }
+
+  .content-detail:is([data-project-id="yiwo-admin"], [data-project-id="zhaichangxiang-website"]):lang(zh) .article__body > p {
+    font-family: "PingFang SC", var(--font-sans);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings > h2[data-case-chapter]:lang(en) {
+    font-family: "New Spirit", var(--font-heading);
+    font-weight: var(--weight-medium);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings .project-case-chapter-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-faint);
+    font: var(--weight-medium) var(--text-meta)/calc(var(--space-4) + var(--space-1) / 2) "PingFang SC", var(--font-sans);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings .project-case-chapter-label:lang(en) {
+    font-family: var(--font-sans);
+    text-transform: uppercase;
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings .project-case-chapter-number {
+    font-family: var(--font-mono);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings [data-case-reading] .project-case-chapter-label {
+    color: var(--color-accent-ink);
+  }
+
+  .content-detail[data-detail-page] .article__body--case-headings [data-case-reading] .project-case-chapter-label::after {
+    content: "";
+    flex: none;
+    inline-size: calc(var(--space-1) * .75);
+    block-size: var(--space-3);
+    margin-inline-start: var(--space-1);
+    background: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .content-detail[data-detail-page] .article__body--case-headings [data-case-reading] .project-case-chapter-label::after {
+      animation: project-case-reading-marker 1s step-end infinite;
+    }
+  }
+
+  @keyframes project-case-reading-marker {
+    50% { opacity: 0; }
   }
 
   .content-detail--project-case .article__body img {
@@ -2101,11 +2330,27 @@ html[data-theme-transition="circle-blur"] * {
     font-size: var(--text-meta);
   }
 
+  .content-detail[data-project-id="zhaichangxiang-website"] .project-subtitle:lang(zh) {
+    font-family: "PingFang SC", var(--font-sans);
+  }
+
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body {
     container-type: inline-size;
   }
 
-  .content-detail[data-project-id="zhaichangxiang-website"] .article__body > p:has(> :is(img, .article-image-zoom-trigger):only-child) img {
+  .content-detail[data-project-id="zhaichangxiang-website"] .article__body > p strong {
+    color: var(--color-ink);
+    font-weight: var(--weight-medium);
+  }
+
+  .content-detail[data-project-id="zhaichangxiang-website"] .article__body > p + :is(.website-case-figure, table) {
+    margin-block-start: var(--space-8);
+  }
+
+  .website-case-figure > figcaption { color: var(--color-faint); }
+
+  .website-case-figure > img,
+  .website-case-figure > .article-image-zoom-trigger img {
     display: block;
     border-radius: var(--radius-lg);
   }
@@ -2113,15 +2358,30 @@ html[data-theme-transition="circle-blur"] * {
   /* Present the project's editable results table as a row of metrics. */
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body table {
     --outcome-value-size: clamp(1.625rem, 6.76cqi, 2.5rem);
-    --outcome-art-size: clamp(3.25rem, 21cqi, 7.5rem);
-    --outcome-art-inset: clamp(0rem, calc(15cqi - 2.75rem), 2.8125rem);
+    --outcome-art-size: clamp(3.25rem, 18cqi, 7.5rem);
+    --outcome-art-inset: 0rem;
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: clamp(var(--space-2), 2.7cqi, var(--space-4));
     inline-size: 100%;
+    padding-block: var(--space-2);
     padding-inline-end: calc(var(--outcome-art-size) + var(--outcome-art-inset) + var(--space-4));
     border: 0;
+  }
+
+  @container (min-width: 34rem) {
+    .content-detail[data-project-id="zhaichangxiang-website"] .article__body table {
+      --outcome-art-size: 7.5rem;
+      --outcome-art-inset: calc(var(--space-8) + var(--space-1));
+      grid-template-columns: repeat(3, minmax(0, max-content));
+      column-gap: var(--space-16);
+      padding-inline-end: calc(var(--outcome-art-size) + var(--outcome-art-inset));
+    }
+
+    .content-detail[data-project-id="zhaichangxiang-website"] .article__body table:lang(en) {
+      column-gap: var(--space-8);
+    }
   }
 
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body :is(thead, tbody, tr) {
@@ -2139,12 +2399,13 @@ html[data-theme-transition="circle-blur"] * {
     display: flex;
     align-items: baseline;
     color: var(--color-ink);
-    font: var(--weight-bold) var(--text-lead)/1.2 var(--font-heading);
+    font: var(--weight-bold) var(--text-lead)/1 "Chill Jinshu Song Compact", var(--font-heading);
     white-space: nowrap;
   }
 
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body td strong {
     font-size: var(--outcome-value-size);
+    line-height: var(--space-12);
   }
 
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body td::after {
@@ -2158,7 +2419,7 @@ html[data-theme-transition="circle-blur"] * {
 
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body th {
     grid-row: 2;
-    color: var(--color-muted);
+    color: var(--color-faint);
     font: var(--weight-regular) var(--text-meta)/var(--space-4) var(--font-sans);
     overflow-wrap: anywhere;
   }
@@ -2166,11 +2427,12 @@ html[data-theme-transition="circle-blur"] * {
   .content-detail[data-project-id="zhaichangxiang-website"] .article__body table::after {
     content: "";
     position: absolute;
-    inset-block-start: calc((var(--space-16) - var(--outcome-art-size)) / 2);
+    inset-block-start: 50%;
     inset-inline-end: var(--outcome-art-inset);
     inline-size: var(--outcome-art-size);
     block-size: var(--outcome-art-size);
-    background: url("/assets/figma/zhaichangxiang-website/results-art.png") bottom / cover no-repeat;
+    transform: translateY(-50%);
+    background: url("/assets/figma/zhaichangxiang-website/results-art.png") bottom / contain no-repeat;
     mask: url("/assets/figma/zhaichangxiang-website/results-mask.svg") center / contain no-repeat;
     pointer-events: none;
   }

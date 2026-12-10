@@ -11,34 +11,35 @@ const comparisons = [
   {
     title: "首页布局", icon: "home",
     findings: [
-      ["明显入口", "在首屏提供明显的「新建方案」入口。"],
-      ["品牌传递", "使用品牌主色和标志，加强品牌印象。"],
-      ["信任传递", "保留服务说明、案例等信任信息。"],
-      ["形成决策", "生成短链供客户预览。"],
+      ["明显入口", "在首屏提供明显“新建方案”入口"],
+      ["品牌传递", "视觉上使用品牌主色、LOGO，加强印象"],
+      ["信任传递", "保留服务、案例等信任信息"],
+      ["形成决策", "可生成短链供客户预览"],
     ],
   },
   {
     title: "创建流程", icon: "create",
     findings: [
-      ["多种导入方式", "按用户需求精确建立户型或快速生成。"],
-      ["明确的进度指示", "说明当前步骤、出图时间和异常处理方式。"],
-      ["减少决策时间", "确定户型后触发 AI 建模并展示可交互预览。"],
-      ["快速分享", "一键分享效果图或链接，支持小程序预览。"],
+      ["1+N 多种导入方式", "可根据用户需求，精确生成或者是快速生成"],
+      ["明显进度指示", "当前环节位置、何时可见渲染、引导及错误提示"],
+      ["减少决策时间", "确定户型后，自动触发 AI 建模并展示可交互预览"],
+      ["分享一步到位", "一键分享效果图、链接、可嵌入小程序预览"],
     ],
   },
   {
     title: "装修编辑", icon: "editor",
     findings: [
-      ["AI 快速建模", "确定户型后快速生成可编辑模型。"],
-      ["实时预览", "提供实时渲染并快速生成效果图。"],
-      ["智能推荐", "快速生成可供用户选择的装修方案。"],
-      ["精确调整参数", "支持精确尺寸输入与版本管理。"],
+      ["AI 快速建模", "确定户型后秒级生成可编辑模型"],
+      ["实时预览", "提供高帧率实时渲染与快速生成效果图"],
+      ["智能推荐", "快速生成可供用户选择的装修方案"],
+      ["精确调整参数", "支持精确尺寸输入与版本管理"],
     ],
   },
 ];
 ---
 
 <div class="app-comparison">
+  <figure class="app-case-figure">
   <div class="app-comparison__grid app-comparison__categories" role="group" aria-label="竞品类别">
     {categories.map(({ title, products }) => (
       <Card class="app-comparison__category">
@@ -54,7 +55,10 @@ const comparisons = [
       </Card>
     ))}
   </div>
+  <figcaption>对比竞品</figcaption>
+  </figure>
   <img class="app-comparison__arrow" src={`${assets}/comparison-arrow.svg`} alt="" loading="lazy" />
+  <figure class="app-case-figure">
   <div class="app-comparison__grid" role="group" aria-label="竞品分析维度">
     {comparisons.map(({ title, icon, findings }) => (
       <Card class="app-comparison__dimension">
@@ -72,12 +76,14 @@ const comparisons = [
       </Card>
     ))}
   </div>
+  <figcaption>竞品分析结果</figcaption>
+  </figure>
 </div>
 
 <style>
   .app-comparison {
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-6);
     color: var(--color-ink);
     container-type: inline-size;
   }
@@ -192,8 +198,14 @@ const comparisons = [
   }
 
   .app-comparison__arrow {
+    --arrow-width: 39.4667px;
+    --arrow-height: 28.1905px;
     display: block;
     justify-self: center;
+    width: var(--arrow-width);
+    height: var(--arrow-height);
+    /* Reserve the rotated SVG's visual height on the grid track. */
+    margin-block: calc((var(--arrow-width) - var(--arrow-height)) / 2);
     transform: rotate(-90deg);
   }
 

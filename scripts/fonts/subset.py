@@ -21,6 +21,7 @@ FONTS = {
     "compact-regular": ("ChillJinshuSong_CompactRegular.otf", "compact-regular-v3.woff2"),
     "compact-bold": ("ChillJinshuSong_CompactBold.otf", "compact-bold-v3.woff2"),
     "text-regular": ("ChillJinshuSongTextRegular.otf", "text-regular-v1.woff2"),
+    "article-bold": ("ChillJinshuSongBold.otf", "article-bold-v1.woff2"),
 }
 
 
@@ -35,7 +36,23 @@ def collect_unicodes() -> list[int]:
     return sorted(ord(character) for character in characters)
 
 
-def write_subset(source: Path, output: Path, unicodes: list[int]) -> tuple[int, bool, int]:
+def rename_article_subset(font: TTFont) -> None:
+    # Keep the original copyright and license while giving the web subset its own name.
+    family = "Smileo Article Serif"
+    full_name = f"{family} Bold"
+    postscript_name = "SmileoArticleSerif-Bold"
+    names = {1: family, 2: "Bold", 3: postscript_name, 4: full_name, 6: postscript_name, 16: family, 17: "Bold"}
+    for record in font["name"].names:
+        if record.nameID in names:
+            record.string = names[record.nameID]
+
+    cff = font["CFF "].cff
+    cff.fontNames[0] = postscript_name
+    cff.topDictIndex[0].FamilyName = family
+    cff.topDictIndex[0].FullName = full_name
+
+
+def write_subset(source: Path, output: Path, unicodes: list[int], *, rename_article: bool = False) -> tuple[int, bool, int]:
     options = subset.Options()
     options.flavor = "woff2"
     options.layout_features = ["*"]
@@ -53,6 +70,8 @@ def write_subset(source: Path, output: Path, unicodes: list[int]) -> tuple[int, 
     subsetter = subset.Subsetter(options=options)
     subsetter.populate(unicodes=included_unicodes)
     subsetter.subset(font)
+    if rename_article:
+        rename_article_subset(font)
 
     with tempfile.NamedTemporaryFile(suffix=".woff2", delete=False) as temporary:
         temporary_path = Path(temporary.name)
@@ -77,12 +96,12 @@ def main() -> None:
     unicodes = collect_unicodes()
     FONT_OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
-    for _, (filename, output_filename) in FONTS.items():
+    for kind, (filename, output_filename) in FONTS.items():
         source = FONT_SOURCE_ROOT / filename
         if not source.is_file():
             raise FileNotFoundError(f"Missing font source: {source}")
         output = FONT_OUTPUT_ROOT / output_filename
-        size, changed, included = write_subset(source, output, unicodes)
+        size, changed, included = write_subset(source, output, unicodes, rename_article=kind == "article-bold")
         status = "updated" if changed else "unchanged"
         print(f"{output.name}: {status}, {size / 1024:.1f} KiB, {included} supported source characters")
 

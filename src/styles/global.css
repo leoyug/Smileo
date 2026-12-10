@@ -73,20 +73,27 @@
 }
 
 @font-face {
-  font-family: "New Spirit Condensed";
-  src: url("/fonts/new-spirit/medium-condensed.woff2") format("woff2");
+  font-family: "Smileo Article Serif";
+  src: url("/fonts/chill-jinshu-song/article-bold-v1.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "New Spirit";
+  src: url("/fonts/new-spirit/medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "New Spirit Condensed Latin";
+  font-family: "New Spirit Condensed";
   src: url("/fonts/new-spirit/medium-condensed.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0030-0039, U+0041-005A, U+0061-007A;
 }
 
 @font-face {
@@ -255,7 +262,7 @@
     --external-arrow-travel: var(--space-1);
     --font-heading: "Chill Jinshu Song Compact", var(--font-sans);
     --font-blockquote: var(--primitive-font-jinshu-text), var(--font-heading);
-    --font-detail-heading-zh: "New Spirit Condensed Latin", var(--font-heading);
+    --font-detail-heading: "New Spirit", "Smileo Article Serif", var(--font-sans);
     --font-section-heading: var(--font-heading);
     --font-resume-name: var(--primitive-font-jinshu-text), var(--font-sans);
     --text-meta: var(--primitive-size-12); --text-body: var(--primitive-size-14); --text-title: var(--primitive-size-14); --text-lead: var(--primitive-size-16); --text-subhead: var(--primitive-size-16); --text-page-title: var(--primitive-size-24); --text-resume-title: 2.25rem; --text-display: var(--primitive-size-32);
@@ -399,6 +406,7 @@
     --detail-toc-inline-inset: calc(var(--space-8) + var(--space-2));
     --detail-toc-content-gap: var(--space-20);
     --text-detail-toc: .9375rem;
+    --text-detail-toc-compact: .8125rem;
     --page-top-space: var(--space-20);
     --text-article-title: clamp(2rem, calc(1rem + 2.5vw), 3rem);
     --text-article-heading: 1.25rem;

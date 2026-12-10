@@ -68,9 +68,11 @@ const primitiveScales = [
 const fontUsage: Record<string, string> = {
   "Geist": "正文与界面的拉丁字母，汉字使用字体栈中的后备字体",
   "Geist Mono": "中英文代码与等宽数据",
-  "Chill Jinshu Song Compact": "中文页面、区块标题与详情标题的汉字",
+  "Chill Jinshu Song Compact": "中文页面、区块标题与项目正文标题",
   "Chill Jinshu Song Text": "中文正文引用与简历姓名",
-  "New Spirit Condensed": "英文页面、详情标题与简历姓名；也用于中文详情标题中的拉丁字母与数字",
+  "Smileo Article Serif": "寒蝉锦书宋 Bold 子集，用于文章与项目详情标题的汉字",
+  "New Spirit": "文章与项目详情标题中的英文和数字，以及宅畅想 App 英文章节标题",
+  "New Spirit Condensed": "英文页面标题与简历姓名",
   "New Spirit Regular Condensed": "英文区块标题",
   "New Spirit Regular": "英文正文引用",
   "Kaiti SC": "中文手写效果",
@@ -80,7 +82,8 @@ for (const [, face] of tokenStyles.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
   const family = face.match(/font-family\s*:\s*"([^"]+)"/)?.[1];
   if (!family || fontSamples.has(family) || /unicode-range:|font-style:\s*italic/.test(face)) continue;
   const weight = face.match(/font-weight:\s*(\d+)\s*;/)?.[1] ?? "400";
-  fontSamples.set(family, { weight, text: family.startsWith("Chill Jinshu") ? "数字花园" : "Digital garden" });
+  const chinese = family.startsWith("Chill Jinshu") || family === "Smileo Article Serif";
+  fontSamples.set(family, { weight, text: chinese ? "数字花园" : "Digital garden" });
 }
 const fontPrimitives = primitives.filter(({ kind }) => kind === "font");
 const firstFont = (value: string) => value.match(/^"([^"]+)"/)?.[1] ?? value;
@@ -342,7 +345,7 @@ const codeExample = `:root {
     <section><SectionHeading title="项目卡片" description="悬停或键盘聚焦显示项目标签；项目、案例、实验探索三款使用 Figma 原始图标，图标 16px、文字 12px / 20px，支持亮暗主题。badge 属性独立于上线状态；首页精选卡片按稳定项目 ID 配置标签。" /><div class="project-grid"><ProjectCard title="项目" summary="首页 Wispora 使用的标签。" badge="personal" /><ProjectCard title="案例" summary="首页宅畅想 App 使用的标签。" badge="case-study" /><ProjectCard title="实验探索" summary="供后续实验项目使用的标签样式。" badge="experiment" /></div><code>{'<ProjectCard badge="personal" ... />'}</code></section>
     <section><SectionHeading title="项目分类切换 · ProjectFilters" description="参考 beUI「Icon on selected」，图标仅在选中项展开；文字与图标通过位移和透明度衔接，胶囊裁切同步变化，250ms 内完成，不逐帧改变布局宽度。筛选前保留维持当前滚动位置所需的最小高度，避免整页跳位；滚回顶部时释放留白，窗口变化时重新计算，详情返回时恢复。轨道无边框，深色主题下使用更深的黑色，选中项使用已有的较浅表面色；亮色主题选中项沿用网页背景；文字和图标随主题映射。字号 13px、行高 24px，上下 4px、左 10px、右 12px 内边距，单项高 32px；「全部」使用收纳图标，「项目」使用代码文件夹图标；所有图标描边 1px，图文间距 2px，相邻项间距 0px，轨道内边距 4px，总高 40px；滚动容器顶部不额外留白，项目页介绍到轨道间距为桌面 80px、移动端 64px。支持快速接续切换、鼠标、触屏、方向键、Home / End 与键盘焦点，减少动态效果下直接定位。项目页记住当前分类，详情返回后继续显示原列表；无 JavaScript 时保留全部项目。" /><ProjectFilters id="project-filters-demo"><div data-project-category="personal"><ContentRow title="个人项目示例" summary="个人创作与实践。" meta="2026" /></div><div data-project-category="case-study"><ContentRow title="设计案例示例" summary="围绕实际设计工作的案例。" meta="2026" /></div><div data-project-category="experiment"><ContentRow title="实验探索示例" summary="实验性想法与探索。" meta="2026" /></div></ProjectFilters><code>{'<ProjectFilters id="project-categories" rememberSelection>…</ProjectFilters>'}</code></section>
     <section><SectionHeading title="内容行" description="紧凑文章行的日期和点线对齐标题首行；640px 以下日期移至标题下方，使用 12px 字号、16px 行高，与标题间隔 4px，并隐藏点线。长标题自然换行、完整显示，首页与写作列表共用此规则。" /><ContentRow title="把模糊需求变成可维护的界面" summary="行式索引优先于重卡片。" meta="2026.08.06" tags={["设计工程", "方法"]} /><ContentRow title="紧凑文章行" meta="2026.08.06" density="compact" /><ContentRow title="A longer article title that wraps naturally while its publication date stays aligned with the first line" meta="2026.08.06" density="compact" /></section>
-    <section><SectionHeading title="详情目录" description="文章与项目共用 15px 寒蝉宋体粗体目录，22px 行高、12px 条目间距，距离视口左缘固定 40px，与正文至少相距 80px，视口达到 1080px 时显示；当前章节亮显，长标题自然换行，并保留滚动高亮和返回行为。" /><div class="toc-demo"><DetailToc headings={tocHeadings} ariaLabel="文章目录示例" className="detail-toc--reading detail-toc--demo" /><DetailToc headings={tocHeadings} ariaLabel="项目目录示例" className="detail-toc--reading detail-toc--demo" /></div></section>
+    <section><SectionHeading title="详情目录" description="文章目录使用与文章标题相同的字体，字号 13px，中文行高 20px，英文行高 18px。项目基础目录字号 15px，行高 22px。两者条目间距 12px。目录距视口左缘 40px，与正文至少相距 80px，视口达到 1080px 时显示。当前章节亮显，长标题自然换行。" /><div class="toc-demo"><DetailToc headings={tocHeadings} ariaLabel="文章目录示例" className="detail-toc--reading detail-toc--article detail-toc--demo" /><DetailToc headings={tocHeadings} ariaLabel="项目目录示例" className="detail-toc--reading detail-toc--demo" /></div></section>
     <section><SectionHeading title="项目参数" description="桌面采用等宽四列，窄屏为两列。职责与工具逐项换行，未填写的参数自动隐藏。" /><div class="content-detail" data-detail-page="demo"><ProjectFacts role="UI 设计，设计系统" projectType="App / Web" period="2022–2025" tools="Figma，Codex，Cursor" /></div></section>
     <section>
       <SectionHeading title="正文引用" />
@@ -368,6 +371,7 @@ const codeExample = `:root {
     <section><SectionHeading title="项目案例媒体" /><YiwoCaseMedia section="problems" /><YiwoCaseMedia section="directions" /><YiwoCaseMedia section="layout" /><YiwoCaseMedia section="empty-states" /><YiwoCaseMedia section="plan-card" /><YiwoCaseMedia section="visual-language" /></section>
     <section><SectionHeading title="网站结构图" /><ZhaichangxiangSiteStructure id="design-system-site-structure" /></section>
     <section><SectionHeading title="官网案例 · 设计目标" /><ZhaichangxiangCaseNotes section="goals" /></section>
+    <section><SectionHeading title="官网案例 · 难点挑战" /><ZhaichangxiangCaseNotes section="challenges" /></section>
     <section><SectionHeading title="官网案例 · 视觉规范" /><ZhaichangxiangVisualLanguage /></section>
     <section><SectionHeading title="官网案例 · 首页长图" /><ZhaichangxiangHomepage /></section>
     <section><SectionHeading title="官网案例 · 总结反思" /><ZhaichangxiangCaseNotes section="reflection" /></section>

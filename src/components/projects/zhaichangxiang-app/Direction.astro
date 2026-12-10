@@ -22,6 +22,7 @@ const currentDiameter = stages[stages.length - 1].diameter;
 const arrow = `${assets}/timeline-end.svg`;
 ---
 
+<figure class="app-case-figure" data-route-enter-exempt={section === "timeline" ? "" : undefined}>
 {section === "goals" ? (
   <div class="app-goals" role="group" aria-label="设计目标">
     {goals.map(([title, summary]) => (
@@ -33,7 +34,7 @@ const arrow = `${assets}/timeline-end.svg`;
     ))}
   </div>
 ) : (
-  <app-timeline class="app-timeline" role="group" aria-label="产品迭代路径" data-route-enter-exempt>
+  <app-timeline class="app-timeline" role="group" aria-label="产品迭代路径">
     <div class="app-timeline__diagram">
       <ol class="app-timeline__stages" role="list">
         {stages.map(({ version, title, period, diameter }, index) => (
@@ -66,9 +67,14 @@ const arrow = `${assets}/timeline-end.svg`;
         <div class="app-timeline__arrow"><img src={arrow} alt="" /></div>
       </div>
     </div>
-    <Button variant="ghost" class="app-timeline__replay" data-timeline-replay hidden>重新播放</Button>
+    <Button variant="ghost" class="app-timeline__replay" data-timeline-replay hidden>
+      <span>重新播放</span>
+      <span class="app-timeline__replay-icon" aria-hidden="true"></span>
+    </Button>
   </app-timeline>
 )}
+<figcaption>{section === "goals" ? "4 条设计目标" : "从 0-1-n，迭代的路径"}</figcaption>
+</figure>
 
 <script>
   import "../../../scripts/app-timeline";
@@ -335,10 +341,32 @@ const arrow = `${assets}/timeline-end.svg`;
   .app-timeline :global(.app-timeline__replay) {
     display: none;
     inline-size: max-content;
+    gap: var(--space-1);
     margin-block-start: var(--space-1);
     margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    color: var(--color-faint);
+    font: var(--weight-regular) var(--text-meta)/var(--space-4) var(--font-sans);
+    white-space: nowrap;
+    transition-property: color, transform, background;
+  }
+
+  .app-timeline :global(.app-timeline__replay:lang(zh)) {
+    font-family: "PingFang SC", var(--font-sans);
+  }
+
+  .app-timeline__replay-icon {
+    flex: none;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    background: currentColor;
+    mask: url("/assets/figma/zhaichangxiang-app/timeline-replay.svg") center no-repeat;
+    transform: rotate(-90deg) scaleX(-1);
+  }
+
+  .app-timeline :global(.app-timeline__replay:not([aria-disabled="true"]):focus-visible) {
     color: var(--color-copy);
-    font-size: var(--text-meta);
   }
 
   .app-timeline :global(.app-timeline__replay[aria-disabled="true"]) {
@@ -361,6 +389,10 @@ const arrow = `${assets}/timeline-end.svg`;
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .app-timeline :global(.app-timeline__replay:not([aria-disabled="true"]):hover) {
+      color: var(--color-copy);
+    }
+
     .app-timeline:not([data-timeline-motion="pending"], [data-timeline-motion="playing"])
       .app-timeline__stage:not(:last-child):hover .app-timeline__node {
       transform: scale(calc(1 / var(--timeline-stage-ratio)));

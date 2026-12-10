@@ -38,7 +38,7 @@ const imageSources = (file: string, hd?: boolean) => ({
   "data-zoom-src": hd ? `${highResolution}/${file}-zoom.webp` : undefined,
 });
 const captions: Record<Exhibit, string> = {
-  home: "不同时期根据产品定位选择合理的首页模块架构",
+  home: "首页及编辑器功能栏布局重构",
   editor: "编辑器功能栏重构",
   "plan-cards": "方案卡片的迭代",
   explanations: "通过图片和说明来解释一些概念",
@@ -46,7 +46,7 @@ const captions: Record<Exhibit, string> = {
   decisions: "帮助用户决策的设计",
   rendering: "通过图片和说明来解释一些概念",
   devices: "各端适配页面",
-  consistency: "帮助用户决策的设计",
+  consistency: "设计规范",
   efficiency: "渲染效率反馈",
   business: "智能化功能页面",
 };
@@ -139,7 +139,7 @@ const pair = sideBySide[exhibit];
 ---
 
 <figure
-  class:list={["app-strategy", `app-strategy--${exhibit}`]}
+  class:list={["app-case-figure", "app-strategy", `app-strategy--${exhibit}`]}
   data-app-exhibit={exhibit}
   data-no-image-zoom={exhibit === "plan-cards" ? "" : undefined}
 >
@@ -222,10 +222,6 @@ const pair = sideBySide[exhibit];
     --strategy-label: var(--text-meta);
     --strategy-stage: var(--color-project-case-surface);
     --strategy-frame-color: #d0d2d5;
-    display: grid;
-    gap: var(--space-2);
-    min-inline-size: 0;
-    margin: 0;
   }
 
   .app-strategy__stage {
@@ -345,26 +341,17 @@ const pair = sideBySide[exhibit];
     align-self: end;
   }
 
-  .app-strategy__label,
-  .app-strategy > figcaption {
+  .app-strategy__label {
     display: block;
     color: var(--strategy-caption);
     font-size: var(--strategy-label);
     line-height: var(--space-4);
-  }
-
-  .app-strategy__label {
     font-family: var(--font-heading);
     letter-spacing: .01em;
   }
 
   .app-strategy__label:lang(zh) {
     font-weight: var(--weight-bold);
-  }
-
-  .app-strategy > figcaption {
-    font-family: "PingFang SC", var(--font-sans);
-    text-align: center;
   }
 
   .app-strategy__editor {

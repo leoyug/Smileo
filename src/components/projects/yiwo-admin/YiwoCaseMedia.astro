@@ -12,6 +12,17 @@ interface Props {
 }
 
 const { section } = Astro.props;
+const captions: Partial<Record<Props["section"], string>> = {
+  layout: "栅格系统与页面展示",
+  "visual-language": "设计系统",
+  navigation: "设计系统",
+  "plan-card": "不同模块的方案管理卡片",
+  reports: "数据统计模块的数据展示页",
+  "empty-states": "空状态页面使用轻拟物品牌插画",
+  "final-screens": "一些核心页面",
+};
+const caption = captions[section];
+const Container = caption ? "figure" : "div";
 const base = "/assets/figma/yiwo-admin";
 const actionIcons = ["copy", "select-multiple", "share", "delete", "create", "create-multiple", "folder-add", "folder-transfer", "download", "export", "upload", "star", "calendar", "expand", "edit", "add-circle", "preview", "menu"];
 const navigationIcons = ["solutions", "assets", "styles", "accounts", "quotations", "marketing", "microsite", "analytics", "enterprise-solutions", "roles", "enterprises", "organization"];
@@ -30,22 +41,22 @@ const states = [
   { image: "report", title: "这段时间暂无数据", description: "可以调整时间范围，查看其他时段", action: "调整时间", icon: "calendar" },
 ];
 const results = [
-  { theme: "paper", title: "任务时长", value: "30 ~ 88", unit: "%", description: "核心任务流程时长减少", direction: "down" },
+  { theme: "paper", title: "任务时长", value: "30～88", unit: "%", description: "核心任务流程时长减少", direction: "down" },
   { theme: "green", title: "用户反馈", value: "86", unit: " 分以上", description: "访问-易用性打分", direction: "up" },
   { theme: "blue", title: "实际工效", value: "32", unit: "%", description: "产出效率提升", direction: "up" },
 ];
 ---
 
-<div class="yiwo-case-media">
+<Container class:list={["yiwo-case-media", { "yiwo-case-media--captioned": caption }]}>
   {(section === "problems" || section === "directions") && <DecisionCards variant={section} />}
 
   {section === "layout" && (
     <div class="yiwo-stage yiwo-stage--tabs">
-      <ProjectMediaTabs id="yiwo-layout" label="栅格系统与实际页面" tabs={["栅格系统", "实际页面"]}>
-        <figure><YiwoGridDiagram /></figure>
-        <figure>
+      <ProjectMediaTabs id="yiwo-layout" label="栅格系统与页面展示" tabs={["栅格系统", "真实页面"]}>
+        <div><YiwoGridDiagram /></div>
+        <div>
           <img class="yiwo-shot" src={`${base}/workspace-grid.webp`} width="1440" height="900" alt="方案管理首页叠加 24 列栅格" loading="lazy" decoding="async" />
-        </figure>
+        </div>
       </ProjectMediaTabs>
     </div>
   )}
@@ -61,7 +72,7 @@ const results = [
       </div>
       <div class="yiwo-visual__swatches">
         <div class="yiwo-panel"><span>Brand Primary</span><small>#16B395</small></div>
-        <div class="yiwo-panel"><span>Info Blue</span><small>#3860F6</small></div>
+        <div class="yiwo-panel"><span>Info Blue</span><small>#3860FF</small></div>
         <div class="yiwo-panel"><span>Gradient</span><small>#16B395–#41DFA1</small></div>
       </div>
       <div class="yiwo-panel yiwo-visual__type">
@@ -90,9 +101,9 @@ const results = [
   )}
 
   {section === "navigation" && (
-    <figure class="yiwo-stage">
-      <img class="yiwo-shot yiwo-shot--navigation" src={`${base}/navigation.webp`} width="1800" height="1092" alt="后台导航展开、收起与仅显示图标的布局对照" loading="lazy" decoding="async" />
-    </figure>
+    <div class="yiwo-stage">
+      <img class="yiwo-shot yiwo-shot--navigation" src={`${base}/navigation.webp`} width="2226" height="1350" alt="后台导航展开、收起与仅显示图标的布局对照" loading="lazy" decoding="async" />
+    </div>
   )}
 
   {section === "plan-card" && (
@@ -104,14 +115,14 @@ const results = [
   )}
 
   {section === "reports" && (
-    <div class="yiwo-stage yiwo-stage--tabs">
-      <ProjectMediaTabs id="yiwo-reports" label="企业数据与个人简报" tabs={["企业数据", "个人简报"]}>
-        <figure>
-          <img class="yiwo-shot" src={`${base}/company-report.webp`} width="1440" height="900" alt="企业数据，顶部为关键指标，下方为成员业务明细" loading="lazy" decoding="async" />
-        </figure>
-        <figure>
+    <div class="yiwo-stage yiwo-stage--tabs yiwo-stage--reports">
+      <ProjectMediaTabs id="yiwo-reports" label="企业数据与个人简报" tabs={["个人简报", "企业数据"]}>
+        <div>
           <img class="yiwo-shot" src={`${base}/personal-report.webp`} width="1440" height="900" alt="个人简报，使用柱状图、趋势图与环形图呈现业务数据" loading="lazy" decoding="async" />
-        </figure>
+        </div>
+        <div>
+          <img class="yiwo-shot" src={`${base}/company-report.webp`} width="1440" height="900" alt="企业数据，顶部为关键指标，下方为成员业务明细" loading="lazy" decoding="async" />
+        </div>
       </ProjectMediaTabs>
     </div>
   )}
@@ -138,9 +149,9 @@ const results = [
   )}
 
   {section === "final-screens" && (
-    <figure class="yiwo-stage">
-      <img class="yiwo-shot yiwo-shot--final" src={`${base}/final-screens.webp`} width="1600" height="900" alt="后台最终设计，展示方案管理、素材编辑、数据简报与列表等界面" loading="lazy" decoding="async" />
-    </figure>
+    <div class="yiwo-stage">
+      <img class="yiwo-shot yiwo-shot--final" src={`${base}/final-screens.webp`} width="1920" height="1080" alt="后台最终设计，展示方案管理、素材编辑、数据简报与列表等界面" loading="lazy" decoding="async" />
+    </div>
   )}
 
   {section === "results" && (
@@ -160,4 +171,5 @@ const results = [
       ))}
     </dl>
   )}
-</div>
+  {caption && <figcaption class:list={{ "yiwo-caption--emphasis": section === "layout" }}>{caption}</figcaption>}
+</Container>

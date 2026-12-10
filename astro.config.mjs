@@ -11,6 +11,7 @@ import { preparePhotos } from "./scripts/photos/prepare.mjs";
 import { prepareMediaManifest } from "./scripts/media/manifest.mjs";
 import { prepareContentPreviews } from "./scripts/media/previews.mjs";
 import { remarkContentDisplayImages } from "./scripts/media/display-images.mjs";
+import { remarkHeadingIds } from "./scripts/content/heading-ids.mjs";
 import { localContentImport } from "./scripts/import/vite-plugin.mjs";
 import { localPhotoSlugs } from "./scripts/photo-slug/vite-plugin.mjs";
 import { codeHighlighting } from "./src/lib/code-highlighting.mjs";
@@ -64,7 +65,7 @@ const prepareUploadedPhotos = () => ({
 
 export default defineConfig({
   output: "static",
-  markdown: { shikiConfig: codeHighlighting, processor: unified({ remarkPlugins: [remarkContentDisplayImages] }) },
+  markdown: { shikiConfig: codeHighlighting, processor: unified({ remarkPlugins: [remarkContentDisplayImages, remarkHeadingIds] }) },
   site: environment.SITE_URL || "https://smileoleo.com",
   redirects: {
     "/about": "/",

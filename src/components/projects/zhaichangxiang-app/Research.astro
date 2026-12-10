@@ -24,6 +24,7 @@ const themeArts = [
 ] as const;
 ---
 
+<figure class="app-case-figure">
 <div class="app-research" role="group" aria-label="调研分析">
   <div class="app-research__map" aria-hidden="true">
     {themeArts.map(({ name, light, dark }) => (
@@ -65,6 +66,8 @@ const themeArts = [
     </ol>
   ))}
 </div>
+<figcaption>行业现状与用户分析调研结果</figcaption>
+</figure>
 
 <style>
   .app-research {

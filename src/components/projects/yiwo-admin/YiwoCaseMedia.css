@@ -2,6 +2,10 @@
   padding-block-start: var(--space-4);
 }
 
+.yiwo-stage--reports .project-media-tabs {
+  gap: var(--space-6);
+}
+
 /* Reserve the screenshot's space even before the lazy image loads. */
 .yiwo-stage--tabs .article-image-zoom-trigger,
 .yiwo-stage--tabs .yiwo-shot {
@@ -20,16 +24,42 @@
   --yiwo-line: #d7d9e0;
   --yiwo-line-soft: #eeeff2;
   --yiwo-green: #16b395;
-  --yiwo-blue: #3860f6;
+  --yiwo-brand-swatch: #00b694;
+  --yiwo-blue: #2961ff;
   --yiwo-brand-gradient: linear-gradient(244deg, #2bc6a3 8%, #41dfa1 92%);
   --yiwo-stage: var(--color-project-case-surface);
   --yiwo-type: "HONOR Sans CN", "PingFang SC", "Microsoft YaHei", var(--font-sans);
+}
+
+.yiwo-case-media--captioned {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.yiwo-case-media--captioned > figcaption {
+  color: var(--color-faint);
+  font: var(--weight-regular) var(--text-meta)/var(--space-4) var(--font-sans);
+  text-align: center;
+}
+
+.yiwo-case-media--captioned > figcaption:lang(zh) {
+  font-family: "PingFang SC", var(--font-sans);
+}
+
+.yiwo-case-media--captioned > .yiwo-caption--emphasis {
+  font-weight: var(--weight-semibold);
 }
 
 .yiwo-stage {
   display: grid;
   border-radius: var(--radius-lg);
   background: var(--yiwo-stage);
+}
+
+.yiwo-stage[data-media-rail-container] {
+  overflow: hidden;
+  padding-inline-end: 0;
 }
 
 .yiwo-stage.yiwo-stage--plan-card {
@@ -45,6 +75,8 @@
 }
 
 .yiwo-shot--navigation {
+  aspect-ratio: 544 / 330;
+  object-fit: cover;
   mask: url("/assets/figma/yiwo-admin/navigation-mask.svg") 0 0 / 100% 100% no-repeat;
 }
 
@@ -102,7 +134,7 @@
   min-height: 6rem;
   gap: var(--space-1);
   padding: var(--space-3) clamp(var(--space-2), 3cqi, var(--space-4));
-  background: var(--yiwo-green);
+  background: var(--yiwo-brand-swatch);
   color: var(--yiwo-paper);
   font-family: var(--font-sans);
   overflow-wrap: anywhere;
@@ -115,6 +147,11 @@
 }
 
 @media (color-gamut: p3) {
+  .yiwo-case-media {
+    --yiwo-brand-swatch: color(display-p3 0.086275 0.701961 0.584314);
+    --yiwo-blue: color(display-p3 0.219608 0.376471 0.964706);
+  }
+
   .yiwo-visual__swatches > :nth-child(3) {
     background: linear-gradient(225deg in display-p3, color(display-p3 .254902 .874510 .631373) 7.5%, color(display-p3 .086275 .701961 .584314) 88.8%);
   }
@@ -134,6 +171,7 @@ ul.yiwo-empty-states {
   gap: var(--space-5);
   width: max-content;
   margin: 0;
+  padding-inline-end: var(--space-6);
   list-style: none;
 }
 
@@ -203,8 +241,17 @@ ul.yiwo-empty-states {
   color: #383c44;
 }
 
-.yiwo-results__item--green { background: #00b890; color: var(--yiwo-paper); }
-.yiwo-results__item--blue { background: #0052f2; color: var(--yiwo-paper); }
+.yiwo-results__item--green {
+  background: #00b890;
+  background: color(display-p3 0.117647 0.705882 0.572549);
+  color: var(--yiwo-paper);
+}
+
+.yiwo-results__item--blue {
+  background: #0052f2;
+  background: color(display-p3 0.180392 0.313725 0.917647);
+  color: var(--yiwo-paper);
+}
 .yiwo-results__item dt {
   padding-inline-end: var(--space-6);
   font-size: var(--text-body);

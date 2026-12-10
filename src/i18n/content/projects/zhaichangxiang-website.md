@@ -1,98 +1,83 @@
 ---
-title: "Zhaichangxiang Website"
+title: "Homagine Website"
 description: "Clarifying product value for renovation companies"
 projectType: "Landing Page"
 role: "Visual design, Interaction design"
 tools: "Figma, Adobe Creative Suite, Midjourney"
 ---
-*Project overview*
+## Building a website for Homagine
 
-## Building a website for an existing product
+Homagine App gives renovation companies a single platform for sales conversations, design, and marketing to help them digitize their work. As the product evolved and gained new capabilities, the team needed a website to introduce the brand and offer a consistent experience across the product and the site.
 
-Zhaichangxiang gives renovation companies one platform for sales conversations, design and marketing. As the product evolved, the team needed a website to introduce the brand and explain the product while giving visitors a consistent experience across the two.
+## Give the website and the product a shared identity
 
-*My role*
-
-## Bring the website and product under one visual identity
-
-I designed the Zhaichangxiang landing page, its visual language and its first set of components. Starting from the product’s existing colors and simple design, I revisited how the green gradients were used and carried the brand into the website through typography, spacing and visual hierarchy.
-
-*Design goals*
+I designed the landing page, the visual language, and the first set of components. Building on the product’s colors and simple design, I revisited the early green gradients to give the website and the product a shared identity. The website had one main job: **help visitors understand and trust the product in the first few seconds.** We relied on typography, spacing, hierarchy, restrained design, and clear examples of real screens.
 
 ## Help visitors understand and trust the product in the first few seconds
 
-The site needed to communicate the product’s value clearly and maintain a consistent visual style across its pages.
+The site needed to explain the product’s value clearly and maintain a consistent visual style across its pages.
 
 [Design goals](#case-design-goals)
 
-*Challenge*
-
 ## Show what the product does through visuals
 
-Before designing, I studied how studio and product sites use their work to show what they do. For Zhaichangxiang, the challenge was to help renovation companies recognize their own workflows and see how real interfaces support sales conversations, design and marketing.
+Before designing, I spent time studying how the strongest studio and product sites present their work. Three principles stood out: use relevant imagery to explain the business, give readers enough copy to make a decision, and follow the demonstration with a clear next step. The challenge was to put those principles into practice through visual design.
 
-*Website structure*
+[Challenges](#case-website-challenges)
 
-## Place product capabilities in the renovation business
+## Show where the product fits into renovation workflows
 
-The team organized the story from product positioning through to trials and inquiries. Solutions follow the stages of the business, customer cases and partners establish trust, and the hero, solutions and footer give visitors ways to try the product or get in touch. I used page hierarchy, imagery and pacing to make that path easy to follow.
+The team organized the site around a path from product positioning to trials and inquiries. Solutions follow the stages of the business, customer stories and partners build trust, and the hero, solutions, and footer give visitors ways to try the product or get in touch. I used visual hierarchy, imagery, and pacing to make that path clear.
 
-Whitespace, visual guides and changes in typography lead readers between modules. Supporting graphics and brand green tie the sections together while giving each one its own focal point.
-
-The [opening section](/media/projects/zhaichangxiang-website/case-study/01-opening.webp) introduces the product as visual sales software for home renovation. A funnel then connects acquisition, on-site measurements, store visits, deposits and orders.
+Whitespace, visual guides, and changes in typography lead visitors between sections. Supporting graphics and the brand’s green tie the sections together and give each one its own focal point.
 
 [Homepage structure](#case-website-structure)
 
-<span id="&#x901a;&#x8fc7;&#x5e03;&#x5c40;&#x6765;&#x5e73;&#x8861;&#x89c6;&#x89c9;&#x6548;&#x679c;&#x548c;&#x4fe1;&#x606f;&#x5c55;&#x793a;&#x7684;&#x9700;&#x6c42;" class="detail-anchor" aria-hidden="true"></span>
+## A design language that feels technical and warm
 
-*Visual system*
+In our research and visual explorations, we found that renovation websites often looked busy, presented too much information, and struggled to inspire trust. We built a visual language around both technology and warmth. Real product screens convey professionalism and efficiency, interior photography adds a sense of lived-in warmth, and translucent lighting and restrained technical details bring the two together.
 
-## A design language that feels smart and warm
+[Website visual guidelines](#case-website-visual-language)
 
-Our competitive research and visual explorations found that renovation websites often feel busy, present too much information at once, and struggle to build trust. We defined a visual language with both the professionalism of SaaS and the warmth of a home. Real product interfaces communicate how the software works, interior photography shows spaces people can picture living in, and translucent lighting and subtle technical details bring the two together.
+## From Figma to a pixel-accurate implementation
 
-[Visual system](#case-website-visual-language)
+The landing page connects product capabilities through real business scenarios. Visual hierarchy, product screens, and interior renderings explain its value in stages and lead visitors toward trials and inquiries at key points.
 
-*Website presentation*
+[Landing page](#case-website-homepage)
 
-## How the pages present the product
+## Reflow images and copy for a consistent experience across devices
 
-The solutions section lists each business stage on the left and shows the corresponding product screens on the right. The [acquisition example](/media/projects/zhaichangxiang-website/case-study/02-scenarios.webp) puts a rendering on a phone alongside a mini-program code and lead cards, showing how homeowners scan to view the rendering and how renovation firms follow up. Further down, [AI layout](/media/projects/zhaichangxiang-website/case-study/03-technology.webp) shows recommended layouts alongside a 3D floor plan. Close-ups of the desktop editor show how to adjust walls, ceilings, floor tiling and custom cabinets.
+The mobile layout puts side-by-side desktop content into a single column. I reordered the images and copy and adjusted the spacing to keep the main information clear and the actions easy to reach.
 
-[Full homepage screenshot](#case-website-homepage)
+<figure class="website-case-figure">
+  <img src="/media/projects/zhaichangxiang-website/case-study/05-responsive.webp" width="2400" height="1350" alt="The website’s hero, conversion funnel, solutions, and inspiration library on tablet and phone" loading="lazy" decoding="async" />
+  <figcaption>Mobile pages</figcaption>
+</figure>
 
-## Adapting to mobile
+## Build trust and drive conversion by explaining the product clearly
 
-The mobile layout turns parallel desktop content into a vertical reading order. I rearranged headings, product imagery, descriptions and buttons so that positioning stays clear, images sit beside their explanations and trial and inquiry actions remain easy to find.
+As the company’s product range and target customers changed, the website needed to present the brand, explain the product, generate leads, and build trust more clearly. The design focused on communicating the product’s value quickly, earning trust, and guiding visitors toward conversion.
 
-![The website’s hero, conversion funnel, solutions and inspiration library on tablet and phone](/media/projects/zhaichangxiang-website/case-study/05-responsive.webp)
-
-*Results*
-
-## Outcomes and value
-
-As the company’s products and target customers changed, the site needed to explain the brand and product, convert leads and establish trust more clearly. The redesign focused on communicating product value quickly, building confidence and supporting conversion.
-
-One month after the website launched, key metrics such as conversion and seven-day retention met the targets set before the redesign. Customer service follow-ups and on-site conversations showed a 60% increase in user satisfaction.
+One month after launch, inquiries rose 27% from the previous month, the customer order rate rose 18%, and package purchases rose 15%.
 
 | Monthly inquiries | Customer order rate | Package purchases |
 | --- | --- | --- |
 | **27**% | **18**% | **15**% |
 
-*Reflection*
-
 ## Problems and decisions during design
+
+I focused on three problems: explaining the business, showcasing interior styles, and guiding visitors toward inquiries. Imagery, layout, and the placement of calls to action made the page easier to understand and browse.
 
 [Problems and decisions](#case-reflection-notes)
 
-## What I learned
+## Give visitors a clear path to understanding the product
 
-This was my first time leading a website design. For software and tool sites, visitors first need to **judge quickly whether the product fits their business**.
+This was my first time leading a website design. It taught me to design a path toward understanding the product. On software and tool websites, visitors first need to **judge quickly whether the product fits their business**.
 
-I prioritized the information architecture over individual visual modules. The page establishes positioning, explains the value, builds trust through scenarios and cases, and gives visitors a clear way to act.
+Working through the information architecture with the team made me pay more attention to **the order of the story**. Establish the product’s positioning, explain its value, build trust with scenarios and customer stories, then offer ways to try it or get in touch. The visual hierarchy, imagery, and layout all support that sequence.
 
-## What I would improve
+## Show the product in use and refine the details
 
-The launch timeline and available resources limited how far I could push the visuals. Some sections could also flow into each other more naturally.
+The schedule and resources limited the visual impact, and some transitions between sections felt abrupt.
 
-I would **add real workflow demonstrations so visitors can see how the product fits into their day-to-day work**. I would also revisit the conversion funnel illustration and use motion to clarify the relationships between sections.
+I would first **add real workflows and animated demonstrations** so visitors can see how the product supports their work. I would also **improve the hierarchy and finish of the conversion funnel**. **Motion on the page would connect sections and direct attention**, making the product demonstrations clearer and the page easier to browse.

@@ -4,37 +4,27 @@ description: "Modernizing a dated renovation management system into a flexible p
 role: "UI design, interaction design, design systems"
 ---
 
-*Project overview*
-
 ## Project background and product context
 
 Yiwo Renovation Admin is a management platform for renovation companies. Its core purpose is to help them efficiently manage design plans, materials, and other business operations.
 
 As the business grew and renovation services diversified, users needed better integration and data management. The earlier version had been assembled from off-the-shelf components and left many issues unresolved.
 
-*My role*
-
 ## Finding usability improvements through problem analysis
 
 My responsibilities included reviewing business requirements and feedback, establishing shared design standards, improving the information architecture and workflows, and working across teams to deliver the project. I continued to monitor user feedback to guide improvements to the product experience.
 
-*Problem analysis*
-
-## Three problems surfaced in requirements and feedback
+## Reviewing requirements surfaced the main problems
 
 Reviewing business requirements and user feedback revealed three recurring problems.
 
 [Three recurring problems](#case-problems)
-
-*Design direction*
 
 ## Design directions grounded in business needs
 
 Conversations with product managers and marketing specialists led to the following directions, with user experience at the center. The aim was to build efficient, intuitive, and safe interfaces.
 
 [Four design directions](#case-directions)
-
-*Design decisions*
 
 ## Responsive layout and grid
 
@@ -84,13 +74,13 @@ Company and personal reports are among the most frequently consulted sources of 
 
 ## Empty states
 
-The previous admin focused on pages with content and offered little feedback on first use or when a search returned no results. I mapped the empty states and gave each one an explanation and an appropriate next action, so users could tell what had happened and how to proceed. I also established a shared illustration style using warm whites, mint green, and soft 3D materials to make the brand recognizable across these scenarios.
+The previous admin focused on pages with content and offered little feedback on first use or when a search returned no results. I mapped the empty states and gave each one an explanation and an appropriate next action, so users could tell what had happened and how to proceed.
+
+I also established a shared illustration style using warm whites, mint green, and soft 3D materials to make the brand recognizable across these scenarios.
 
 [Empty-state examples](#case-empty-states)
 
-*Outcomes*
-
-## Final screens
+## Reviewing requirements surfaced the main problems
 
 The redesign gave Yiwo Renovation Admin new screens and a more consistent UI system that could keep growing. The resulting product was easier to use and had a more cohesive appearance.
 

@@ -144,6 +144,19 @@ const isDetailRoute = /^\/(?:projects|writing)\/[^/]+\/?$/.test(Astro.url.pathna
       initRouteMotion();
       initSmoothCorners();
       initDetailRouteTransitions();
+
+      if (import.meta.env.DEV) {
+        document.addEventListener("astro:before-swap", ({ newDocument }) => {
+          // Keep the live style node Vite updates when Astro serves an older inline copy for the next route.
+          const selector = 'style[data-vite-dev-id$="/src/styles/site-entry.css"]';
+          const current = document.head.querySelector(selector);
+          const incoming = newDocument.head.querySelector(selector);
+          if (!current || !incoming) return;
+
+          current.setAttribute("data-astro-transition-persist", "site-styles");
+          incoming.setAttribute("data-astro-transition-persist", "site-styles");
+        });
+      }
     </script>
   </body>
 </html>
