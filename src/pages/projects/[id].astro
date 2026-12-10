@@ -36,7 +36,6 @@ const outline = projectCaseOutlines.get(entry.id);
 const isZhaichangxiangWebsite = entry.id === "zhaichangxiang-website";
 const isZhaichangxiangApp = entry.id === "Zhaichangxiang-App";
 const cover = isZhaichangxiangWebsite ? websiteCover.src : entry.data.cover ?? "/assets/figma-v03/project-detail/cover.png";
-const websiteSubtitle = "将过时的家装管理系统改造为现代、灵活的平台，让管理流程更轻松高效，也更易于扩展。";
 const description = isZhaichangxiangApp && !/[。！？]$/.test(entry.data.description)
   ? `${entry.data.description}。`
   : entry.data.description;
@@ -77,7 +76,7 @@ const description = isZhaichangxiangApp && !/[。！？]$/.test(entry.data.descr
           </Button>
         )}
       </div>
-      <p class="project-subtitle">{isZhaichangxiangWebsite ? websiteSubtitle : description}</p>
+      <p class="project-subtitle">{description}</p>
       <ProjectFacts role={entry.data.role} projectType={entry.data.projectType} period={entry.data.period} tools={entry.data.tools} />
       {!isZhaichangxiangWebsite && entry.data.website && <p><TextLink href={entry.data.website}>{entry.data.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</TextLink></p>}
     </header>

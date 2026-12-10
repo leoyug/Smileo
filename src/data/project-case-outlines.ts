@@ -76,14 +76,14 @@ const websiteModules = [
     title: "设计流程", english: "Design Process",
     chapters: [
       { slug: "把产品能力放进家装业务里", text: "网页结构", english: "Website Structure" },
-      { slug: "科技感但不冰冷的设计语言", text: "视觉语言", english: "Visual Language", legacySlugs: ["智能但不冰冷的设计语言", "通过布局来平衡视觉效果和信息展示的需求"] },
+      { slug: "科技感但不冰冷的设计语言", text: "视觉语言", english: "Visual Language", legacySlugs: ["智能但不冰冷的设计语言", "通过布局来平衡视觉效果和信息展示的需求", "在科技感中保留家居温度"] },
     ],
   },
   {
     title: "结果展示", english: "Results",
     chapters: [
-      { slug: "从-figma-到代码像素级还原", text: "落地页", english: "Landing Page", legacySlugs: ["实际页面展示"] },
-      { slug: "重组图文布局延续多端体验", text: "移动端适配", english: "Mobile Layout", legacySlugs: ["移动端适配"] },
+      { slug: "从-figma-到代码像素级还原", text: "落地页", english: "Landing Page", legacySlugs: ["实际页面展示", "用画面解释场景用界面支撑能力"] },
+      { slug: "重组图文布局延续多端体验", text: "移动端适配", english: "Mobile Layout", legacySlugs: ["移动端适配", "让视觉层级延续到行动与小屏"] },
       { slug: "以清晰的产品表达建立信任推动业务转化", text: "项目成果", english: "Project Outcomes", legacySlugs: ["项目成果与价值"] },
     ],
   },
@@ -92,7 +92,7 @@ const websiteModules = [
     chapters: [
       { slug: "过程中的问题与解决", text: "问题解决", english: "Problem Solving" },
       { slug: "用清晰的阅读路径帮助用户理解产品", text: "经验与思考", english: "Lessons Learned", legacySlugs: ["经验与思考"] },
-      { slug: "以真实操作与细节优化增强产品表现力", text: "遗憾与改进", english: "Improvements", legacySlugs: ["遗憾与改进方向"] },
+      { slug: "以真实操作与细节优化增强产品表现力", text: "遗憾与改进", english: "Improvements", legacySlugs: ["遗憾与改进方向", "交付与下一步"] },
     ],
   },
 ];
