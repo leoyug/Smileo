@@ -35,7 +35,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/presence", "/api/presence/toggle", "/api/fitness", "/api/puls/*", "/api/daily", "/api/daily/telegram", "/daily", "/daily/*"],
+    "run_worker_first": ["/api/presence", "/api/presence/toggle", "/api/fitness", "/api/puls/*", "/api/daily", "/api/daily/telegram", "/api/daily/preview-import", "/daily", "/daily/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

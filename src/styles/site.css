@@ -799,37 +799,52 @@ html[data-theme-transition="circle-blur"] * {
     content: "";
   }
 
-  :root[data-theme="dark"] .home-intro__portrait-frame[data-portrait-theme="light"],
-  :root:not([data-theme="dark"]) .home-intro__portrait-frame[data-portrait-theme="dark"] {
+  :root[data-theme="dark"] .home-intro__portrait-theme[data-portrait-theme="light"],
+  :root:not([data-theme="dark"]) .home-intro__portrait-theme[data-portrait-theme="dark"],
+  [data-home-presence="offline"] [data-portrait-status="online"],
+  [data-home-presence="online"] [data-portrait-status="offline"] {
     display: none;
+  }
+
+  .home-intro__portrait-theme,
+  .home-intro__portrait-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .home-intro__portrait-frame {
     position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
     overflow: hidden;
     border-radius: var(--radius-pill);
-  }
-
-  .home-intro__portrait-frame--light {
-    --portrait-image-width: 115%;
-    --portrait-image-offset: -6.25%;
-  }
-
-  .home-intro__portrait-frame--dark {
-    --portrait-image-width: 115.71%;
-    --portrait-image-offset: -7.98%;
+    mask: url("/assets/figma/home-portrait/avatar-mask.svg") center / 100% 100% no-repeat;
   }
 
   .home-intro__portrait-frame > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  [data-portrait-theme="dark"] .home-intro__portrait-frame > img {
     position: absolute;
-    top: 0;
-    left: var(--portrait-image-offset);
-    width: var(--portrait-image-width);
+    inset-block-start: 0;
+    left: -7.98%;
+    width: 115.71%;
     height: auto;
     max-width: none;
+  }
+
+  .home-intro__portrait-badge {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    pointer-events: none;
+  }
+
+  .home-intro__portrait-badge[data-portrait-status="online"] {
+    transform: translate(1.5px, 1.5px);
   }
 
   .hero__copy,
