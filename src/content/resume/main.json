@@ -26,16 +26,19 @@
   ],
   "projects": [
     {
+      "project": "Zhaichangxiang-App",
       "name": "宅畅想APP",
       "summary": "家装行业的可视化效果图谈单软件，集谈单、设计、营销等功能于一身，从 0-1 参与设计，主导部分模块并建立设计系统。",
       "tags": ["多端适配", "设计系统"]
     },
     {
+      "project": "yiwo-admin",
       "name": "亦我家装后台",
       "summary": "家装设计公司内部使用的后台管理系统，独立完成大部分模块页面并定义设计框架。",
       "tags": ["B 端设计", "设计系统"]
     },
     {
+      "project": "zhaichangxiang-website",
       "name": "宅畅想官网",
       "summary": "宅畅想产品的官方网站，负责页面风格定义与部分模块设计",
       "tags": ["Web 端设计", "风格定义"]

@@ -92,7 +92,7 @@ scripts/photos/audit.ts         # 发布图片审计
 
 职业履历以 `src/content/resume/main.json` 为唯一结构化来源。当前照片发布资产与预览已通过技术审计；项目和初版样例文章的作者核对情况见[内容发布核对](./docs/内容发布核对.md)。历史版本记录保留在 `docs/releases/`。
 
-网站已于 2026-10-30 恢复公开访问，当前发布版本为 V0.9.10，主地址为 [smileoleo.com](https://smileoleo.com)。主站及图片的暂停规则已关闭；暂停开关和本次部署记录见[站点暂停与恢复](./docs/站点暂停与恢复.md)。提交或重新部署代码不会自动改变暂停规则。
+网站已于 2026-10-30 恢复公开访问，当前发布版本为 V0.9.11，主地址为 [smileoleo.com](https://smileoleo.com)。主站及图片的暂停规则已关闭；暂停开关和本次部署记录见[站点暂停与恢复](./docs/站点暂停与恢复.md)。提交或重新部署代码不会自动改变暂停规则。
 
 ## 图片托管（R2）
 
@@ -167,7 +167,15 @@ node --env-file=.dev.vars.site scripts/daily/telegram.mjs status
 NODE_USE_ENV_PROXY=1 node --env-file=.dev.vars.site --import tsx scripts/daily/import-preview.ts <动态ID> <原链接>
 ```
 
-Cloudflare 每天北京时间 09:00 检查本站文章 RSS 和 GitHub 的公开 Star。首次成功读取各来源时记下已有记录，从后续新增条目开始发送候选。如果 GitHub 的匿名请求持续限流，可在同一密钥文件配置 `DAILY_GITHUB_TOKEN` 后部署。回复候选卡片可以添加点评，点「发布」后才公开，点「忽略」会关闭该候选。
+Cloudflare 每天北京时间 09:00 检查本站文章 RSS 和 GitHub 的公开 Star。09:30 检查当天执行结果，若任务缺失、抓取或通知失败则重试一次。RSS 首次成功读取时建立基线。GitHub 从 wrangler.jsonc 的 `DAILY_GITHUB_SINCE` 起计算，首次成功读取时也会发送起始时间之后的公开 Star。如果 GitHub 的匿名请求持续限流，可在同一密钥文件配置 `DAILY_GITHUB_TOKEN` 后部署。回复候选卡片可以添加点评，点「发布」后才公开，点「忽略」会关闭该候选。
+
+站主可检查最近一次定时执行结果和各来源候选数量。首次记录前 `lastRun` 为 null。`recover-github` 会重新检查起始日期以来的公开 Star，恢复自动跳过的项目并向站主私聊投递最多 10 条待发候选（含队列中的 RSS）。已通知或手动忽略的项目不会重发。
+
+```bash
+NODE_USE_ENV_PROXY=1 node --env-file=.dev.vars.site scripts/daily/sources.mjs status
+NODE_USE_ENV_PROXY=1 node --env-file=.dev.vars.site scripts/daily/sources.mjs recover-github
+node --import tsx --test scripts/daily/sources.test.mjs
+```
 
 灯箱读取最近五条公开动态，归档在 `/daily/`，每条动态有独立的永久地址。动态以中文发布。公开列表、详情和候选由独立的 Durable Object 保存，发帖后无需重新构建主站。
 

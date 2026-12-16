@@ -3,7 +3,7 @@ import { hasWriteAccess } from "./auth";
 import { serveFitness } from "./fitness";
 import { importDailyPreview } from "./daily/preview-import";
 import { serveDaily } from "./daily/public";
-import { syncDailySources } from "./daily/sources";
+import { checkDailySources, syncDailySources } from "./daily/sources";
 import { handleDailyWebhook } from "./daily/telegram";
 
 export { Daily } from "./daily/store";
@@ -28,6 +28,7 @@ export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
+    if (pathname === "/api/daily/sources") return checkDailySources(request, env);
     if (pathname === "/api/daily/preview-import") return importDailyPreview(request, env);
     if (pathname === "/api/daily/telegram") {
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
@@ -82,6 +83,6 @@ export default {
     }
   },
   scheduled(event, env, ctx) {
-    ctx.waitUntil(syncDailySources(env, event.scheduledTime));
+    ctx.waitUntil(syncDailySources(env, event.scheduledTime, event.cron === "30 1 * * *"));
   },
 } satisfies ExportedHandler<Env>;

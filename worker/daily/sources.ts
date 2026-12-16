@@ -1,3 +1,4 @@
+import { matchesSecret } from "../auth";
 import { DOMParser } from "@xmldom/xmldom";
 import { dailyLink } from "../../src/lib/daily";
 import type { Candidate } from "./store";
@@ -73,20 +74,51 @@ async function githubCandidates(user: string, token: string | undefined, waterma
   return entries;
 }
 
-export async function syncDailySources(env: SourceEnv, now: number) {
+export async function checkDailySources(request: Request, env: SourceEnv) {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  if (!env.DAILY_TELEGRAM_SECRET || !await matchesSecret(request.headers.get("X-Telegram-Bot-Api-Secret-Token"), env.DAILY_TELEGRAM_SECRET)) {
+    return new Response(null, { status: 403 });
+  }
+  const daily = env.DAILY.getByName("leo");
+  const action = await request.text();
+  if (action === "recover-github") {
+    const telegram = dailyTelegramConfig(env);
+    if (!telegram) return new Response(null, { status: 503 });
+    let stage = "github";
+    try {
+      await syncStars(env, Date.now(), true);
+      stage = "telegram";
+      await sendDailyCandidates(daily, telegram);
+    } catch (error) {
+      const reason = error instanceof Error && /^(GitHub Stars|Telegram sendMessage) returned \d+$/.test(error.message)
+        ? error.message : "failed";
+      return Response.json({ stage, reason }, { status: 502 });
+    }
+  } else if (action !== "status") return new Response(null, { status: 400 });
+  return Response.json(await daily.sourceStatus(), { headers: { "Cache-Control": "no-store" } });
+}
+
+async function syncStars(env: SourceEnv, now: number, recover = false) {
+  const daily = env.DAILY.getByName("leo");
+  const watermark = await daily.watermark("github");
+  // A delayed first successful fetch must not swallow stars since launch.
+  const since = Date.parse(env.DAILY_GITHUB_SINCE);
+  if (!Number.isFinite(since)) throw new Error("Invalid GitHub start date");
+  const start = recover || watermark === null ? since : Math.max(since, watermark);
+  const candidates = await githubCandidates(env.DAILY_GITHUB_USER, env.DAILY_GITHUB_TOKEN, start);
+  await daily.ingest("github", candidates, now, recover || watermark === null ? since : undefined);
+}
+
+export async function syncDailySources(env: SourceEnv, now: number, retry = false) {
   const telegram = dailyTelegramConfig(env);
   if (!telegram) return;
   const daily = env.DAILY.getByName("leo");
+  if (retry && !await daily.needsRetry(now)) return;
   const outcomes = await Promise.allSettled([
     (async () => {
       if (env.DAILY_RSS_URL) await daily.ingest("rss", await articleCandidates(env.ASSETS, env.DAILY_RSS_URL), now);
     })(),
-    (async () => {
-      if (!env.DAILY_GITHUB_USER) return;
-      const watermark = await daily.watermark("github");
-      const candidates = await githubCandidates(env.DAILY_GITHUB_USER, env.DAILY_GITHUB_TOKEN, watermark);
-      await daily.ingest("github", candidates, now);
-    })(),
+    syncStars(env, now),
   ]);
   for (const [index, result] of outcomes.entries()) {
     if (result.status === "rejected") {
@@ -94,9 +126,12 @@ export async function syncDailySources(env: SourceEnv, now: number) {
       console.error("Daily source sync failed", { source: index === 0 ? "rss" : "github" });
     }
   }
+  let delivery = true;
   try {
     await sendDailyCandidates(daily, telegram);
   } catch {
+    delivery = false;
     console.error("Daily candidate delivery failed");
   }
+  await daily.recordRun({ time: now, rss: outcomes[0].status === "fulfilled", github: outcomes[1].status === "fulfilled", delivery });
 }
