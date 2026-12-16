@@ -2,11 +2,13 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TextLink from "../components/TextLink.astro";
 import Card from "../components/Card.astro";
+import { getProjects, projectPreview } from "../lib/projects";
 import { getEntry } from "astro:content";
 
 const resume = await getEntry("resume", "main");
 if (!resume) throw new Error("缺少 main 职业履历内容");
 const { data } = resume;
+const projectLinks = new Map((await getProjects()).map(entry => [entry.id, projectPreview(entry).href]));
 const website = data.links.find((link) => link.label === "网站")?.href;
 const github = data.links.find((link) => link.label === "GitHub")?.href;
 const resumeDownload = "https://drive.google.com/uc?export=download&id=19dMrGRXBk-m6QzDYb4xuJ-weFKkw9tlX";
@@ -16,7 +18,7 @@ const resumeDownload = "https://drive.google.com/uc?export=download&id=19dMrGRXB
   <article class="resume reading-column">
     <header class="resume__intro">
       <div class="resume__heading">
-        <h1 class="resume__page-title">{data.name}</h1>
+        <h1 class="resume__page-title">关于我</h1>
         <div class="resume__summary">
           {data.introduction.map((paragraph) => <p>{paragraph}</p>)}
           <p>可以下载我的<TextLink href={resumeDownload} externalIcon={false} download rel="noopener noreferrer">简历</TextLink>，或者查看我的<TextLink href="/portfolio">在线作品集</TextLink>。</p>
@@ -49,7 +51,16 @@ const resumeDownload = "https://drive.google.com/uc?export=download&id=19dMrGRXB
     {data.projects.length > 0 && <section class="resume__section">
       <h2>项目经验</h2>
       <div class="resume-projects">
-        {data.projects.map((project) => <article><h3>{project.name}</h3><p>{project.summary}</p><ul aria-label="项目标签">{project.tags.map((tag) => <li>{tag}</li>)}</ul></article>)}
+        {data.projects.map(({ name, project, tags, summary }) => {
+          const href = project && projectLinks.get(project.id);
+          return (
+            <article>
+              <h3>{href ? <TextLink href={href} underline="reveal">{name}</TextLink> : name}</h3>
+              <p>{summary}</p>
+              <ul aria-label="项目标签">{tags.map((tag) => <li>{tag}</li>)}</ul>
+            </article>
+          );
+        })}
       </div>
     </section>}
 

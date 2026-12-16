@@ -111,6 +111,7 @@ const resume = defineCollection({
       summary: z.string().min(1),
     })).min(1),
     projects: z.array(z.object({
+      project: reference("projects").optional(),
       name: z.string().min(1),
       summary: z.string().min(1),
       tags: z.array(z.string().min(1)).min(1),

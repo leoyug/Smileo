@@ -120,16 +120,21 @@ const firstSlug = sections[0]?.items[0]?.slug;
         const target = context?.to ? new URL(context.to) : null;
         const currentPath = location.pathname.replace(/\/+$/, "") || "/";
         const locale = languageFromPath(currentPath);
-        const listPath = languagePath(withoutLanguage(currentPath).startsWith("/projects/") ? "/projects" : "/writing", locale);
-        const returnsToPortfolio = context?.from === languagePath("/portfolio", locale) && withoutLanguage(listPath) === "/projects";
+        const labels = new Map([[languagePath("/", locale).replace(/\/+$/, "") || "/", uiText("返回主页", "Back home")]]);
+        if (withoutLanguage(currentPath).startsWith("/projects/")) {
+          labels.set(languagePath("/projects", locale), uiText("返回作品", "Back to work"));
+          labels.set(languagePath("/portfolio", locale), uiText("返回作品集", "Back to portfolio"));
+          labels.set(languagePath("/resume", locale), uiText("返回简历", "Back to resume"));
+        } else {
+          labels.set(languagePath("/writing", locale), uiText("返回写作", "Back to writing"));
+        }
+        const label = context?.from && labels.get(context.from);
         if (
-          context?.from &&
+          context?.from && label &&
           target?.origin === location.origin &&
           (target.pathname.replace(/\/+$/, "") || "/") === currentPath &&
-          target.search === location.search &&
-          (context?.from === languagePath("/", locale).replace(/\/$/, "") || context?.from === languagePath("/", locale) || context?.from === listPath || returnsToPortfolio)
+          target.search === location.search
         ) {
-          const label = withoutLanguage(context.from) === "/" ? uiText("返回主页", "Back home") : returnsToPortfolio ? uiText("返回作品集", "Back to portfolio") : withoutLanguage(listPath) === "/projects" ? uiText("返回作品", "Back to work") : uiText("返回写作", "Back to writing");
           historyBackLink.href = context.from;
           historyBackLink.setAttribute("aria-label", label);
           const text = historyBackLink.querySelector(".detail-toc__action-label");

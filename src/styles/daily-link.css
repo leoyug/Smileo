@@ -1,3 +1,9 @@
+.daily__link-copy > span,
+.avatar-lightbox__reading-preview [data-daily-link-title] {
+  font-size: var(--text-daily-link-title);
+  font-weight: var(--weight-medium);
+}
+
 :is(.daily__link, .avatar-lightbox__reading-preview) > img:not([hidden]) {
   flex: none;
   aspect-ratio: 16 / 9;

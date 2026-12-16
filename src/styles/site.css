@@ -3004,7 +3004,7 @@ html[data-theme-transition="circle-blur"] * {
   .resume-projects h3 { color: var(--color-ink); font-size: var(--text-subhead); line-height: var(--space-6); }
   .resume-projects p { margin-top: 0; color: var(--color-faint); line-height: var(--space-6); text-align: justify; }
   .resume-projects ul { margin-top: var(--space-1); }
-  .resume-projects li { padding: var(--space-1) calc(var(--space-2) + var(--space-1) / 2); font-family: "Geist Mono", var(--font-sans); color: var(--color-faint); line-height: calc(var(--space-4) + var(--space-1) / 2); }
+  .resume-projects li { font-family: "Geist Mono", var(--font-sans); color: var(--color-faint); }
 
   .resume-skills {
     height: auto;

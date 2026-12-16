@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { dailyPageSize, type DailyEntry, type DailyPage } from "../../src/lib/daily";
 
+type SyncRun = { time: number; github: boolean; rss: boolean; delivery: boolean };
 export type DailySource = "rss" | "github";
 export type DailyContent = Pick<DailyEntry, "body" | "url" | "title" | "summary" | "image">;
 type DailyState = "candidate" | "published" | "ignored" | "withdrawn";
@@ -185,23 +186,48 @@ export class Daily extends DurableObject<Env> {
     return row ? { id: row.id, state: row.state } : null;
   }
 
+  needsRetry(now: number) {
+    const last = this.ctx.storage.kv.get<SyncRun>("daily:lastRun");
+    return !last || now - last.time > 3600000 || !last.github || !last.rss || !last.delivery;
+  }
+
+  recordRun(result: SyncRun) {
+    this.ctx.storage.kv.put("daily:lastRun", result);
+  }
+
+  sourceStatus() {
+    return {
+      lastRun: this.ctx.storage.kv.get("daily:lastRun") ?? null,
+      github: this.watermark("github"), rss: this.watermark("rss"),
+      counts: this.ctx.storage.sql.exec(`
+        SELECT source, state, COUNT(*) AS total, COUNT(notice_id) AS notified
+        FROM daily_entries WHERE source IN ('rss','github') GROUP BY source,state
+      `).toArray(),
+    };
+  }
+
   watermark(source: DailySource) {
     return this.ctx.storage.sql.exec<{ watermark: number }>(
       "SELECT watermark FROM daily_sources WHERE source = ?", source,
     ).toArray()[0]?.watermark ?? null;
   }
 
-  ingest(source: DailySource, candidates: Candidate[], now: number) {
+  ingest(source: DailySource, candidates: Candidate[], now: number, githubSince?: number) {
     this.ctx.storage.transactionSync(() => {
       const sql = this.ctx.storage.sql;
       const previous = this.watermark(source);
       for (const candidate of candidates) {
-        const baseline = previous === null || (source === "github" && candidate.time < previous);
+        const recover = source === "github" && githubSince !== undefined && candidate.time >= githubSince;
+        const baseline = !recover && (previous === null || (source === "github" && candidate.time < previous));
         sql.exec(`
-          INSERT OR IGNORE INTO daily_entries (id, source, source_key, state, url, title, summary)
+          INSERT INTO daily_entries (id, source, source_key, state, url, title, summary)
           VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(source, source_key) DO UPDATE SET state = 'candidate',
+            title = excluded.title, summary = excluded.summary, url = excluded.url
+          WHERE ? = 1 AND daily_entries.state = 'ignored' AND daily_entries.notice_id IS NULL
+            AND daily_entries.title IS NULL
         `, crypto.randomUUID(), source, candidate.key, baseline ? "ignored" : "candidate",
-          candidate.url, baseline ? null : candidate.title, baseline ? null : candidate.summary);
+          candidate.url, baseline ? null : candidate.title, baseline ? null : candidate.summary, Number(recover));
       }
       const latest = candidates.reduce((value, item) => Math.max(value, item.time), previous ?? 0);
       sql.exec(`

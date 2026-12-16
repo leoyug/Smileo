@@ -57,7 +57,9 @@ export function initDetailRouteTransitions() {
     const from = normalizedPath(location.pathname);
     const to = new URL(link.href);
     const targetKind = detailKind(to.pathname);
-    const entersDetail = targetKind === withoutLanguage(from) || withoutLanguage(from) === "/" || (withoutLanguage(from) === "/portfolio" && targetKind === "/projects");
+    const source = withoutLanguage(from);
+    const entersDetail = targetKind === source || source === "/" ||
+      (targetKind === "/projects" && (source === "/portfolio" || source === "/resume"));
     if (to.origin !== location.origin || !targetKind || !entersDetail) return;
 
     sessionStorage.setItem(returnContextKey, JSON.stringify({
@@ -138,5 +140,6 @@ export function initDetailRouteTransitions() {
   };
 
   clearStaleReturn();
-  document.addEventListener("astro:page-load", clearStaleReturn);
+  // Clear only after navigation commits. A late page-load can erase the next click.
+  document.addEventListener("astro:after-swap", clearStaleReturn);
 }
