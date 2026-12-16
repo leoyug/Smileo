@@ -423,6 +423,7 @@
     --color-avatar-lightbox-line: rgb(255 255 255 / 8%);
     --color-avatar-lightbox-copy: var(--primitive-color-warm-450);
     --color-avatar-lightbox-caption: #858585;
+    --color-avatar-lightbox-month: var(--primitive-color-warm-825);
     --color-avatar-lightbox-clock-line: color-mix(in srgb, var(--primitive-color-gray-500) 50%, transparent);
     --color-avatar-lightbox-text: var(--primitive-color-gray-50);
     --color-avatar-lightbox-social-placeholder: #727272;

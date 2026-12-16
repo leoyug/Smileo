@@ -1,15 +1,48 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TextLink from "../components/TextLink.astro";
+import { dailyLink } from "../lib/daily";
+import { getDailyPreview } from "../lib/daily-preview";
+
+const description = "一些简短的想法，以及消费内容后的感想。";
+const preview = import.meta.env.DEV ? await getDailyPreview() : null;
+const date = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai", dateStyle: "medium", timeStyle: "short", hourCycle: "h23",
+});
 ---
 
-<BaseLayout title="动态" titleEn="Activity" description="Leo 的日常想法、进度与分享。" robots="noindex,follow">
+<BaseLayout title="动态" titleEn="Activity" description={description} robots="noindex,follow">
   <header class="page-intro reading-column">
     <h1>动态</h1>
+    <p>{description}</p>
   </header>
-  <section class="daily reading-column" aria-label="全部动态">
+  <section class="daily archive-section reading-column" aria-label="全部动态">
     <div class="daily__original" data-daily-content>
-      <p>还没有公开动态。</p>
+      {preview ? (
+        <ol class="daily__list" role="list">
+          {preview.entries.map(entry => {
+            const url = dailyLink(entry.url ?? "");
+            return (
+              <li>
+                <article class="daily__entry">
+                  <time class="daily__date" datetime={new Date(entry.publishedAt).toISOString()}>{date.format(entry.publishedAt)}</time>
+                  {entry.body && <p class="daily__body">{entry.body}</p>}
+                  {url && (
+                    <a class="daily__link" href={url.href}>
+                      <span class="daily__link-copy">
+                        <small>{url.hostname}</small>
+                        {entry.title && <span>{entry.title}</span>}
+                        {entry.summary && <small class="daily__link-summary">{entry.summary}</small>}
+                      </span>
+                      {entry.image && <img src={entry.image} alt="" width="112" height="63" loading="lazy" />}
+                    </a>
+                  )}
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      ) : <p>还没有公开动态。</p>}
     </div>
     <p class="daily__translation">
       动态以中文发布。 <TextLink href="/daily/" hreflang="zh-CN">阅读中文动态</TextLink>
@@ -17,22 +50,66 @@ import TextLink from "../components/TextLink.astro";
   </section>
 </BaseLayout>
 
+<script>
+  import { observeDailyLinkTitleLines } from "../scripts/daily-link-title";
+
+  const titleObserver = observeDailyLinkTitleLines();
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll(".daily__link:has(> img) .daily__link-copy > span")
+      .forEach(title => titleObserver.observe(title));
+  });
+
+  document.addEventListener("astro:before-swap", () => titleObserver.disconnect());
+</script>
+
 <style is:global>
   .daily__translation,
   :root[lang="en"] .daily__original { display: none; }
   :root[lang="en"] .daily__translation { display: block; }
 
   .daily__list {
+    --daily-gap: var(--space-8);
+    --daily-marker-center: calc(var(--space-5) / 2);
     display: grid;
-    gap: var(--space-8);
+    gap: var(--daily-gap);
     padding: 0;
     list-style: none;
+  }
+
+  .daily__list > li {
+    position: relative;
+    min-width: 0;
+    padding-inline-start: var(--space-6);
+  }
+
+  .daily__list > li::before,
+  .daily__list > li:not(:last-child)::after {
+    position: absolute;
+    inset-inline-start: var(--space-1);
+    translate: -50% 0;
+    content: "";
+  }
+
+  .daily__list > li::before {
+    inset-block-start: calc(var(--daily-marker-center) - 5px);
+    width: 10px;
+    height: 10px;
+    background: url("/assets/figma-v03/resume/timeline-dot.svg") center / contain no-repeat;
+  }
+
+  .daily__list > li:not(:last-child)::after {
+    inset-block-start: calc(var(--daily-marker-center) + 5px);
+    inset-block-end: calc(5px - var(--daily-marker-center) - var(--daily-gap));
+    width: 1px;
+    background: var(--color-resume-timeline-line);
   }
 
   .daily__entry {
     display: grid;
     gap: var(--space-2);
     overflow-wrap: anywhere;
+    container: daily-link-list / inline-size;
   }
 
   .daily__date {
@@ -56,8 +133,24 @@ import TextLink from "../components/TextLink.astro";
   .daily__link:hover,
   .daily__link:focus-visible { border-color: var(--color-muted); }
 
-  .daily__link-copy { display: grid; gap: var(--space-1); min-width: 0; }
-  .daily__link small { color: var(--color-muted); }
+  .daily__link-copy {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    line-height: var(--leading-copy);
+  }
+
+  .daily__link-copy > span { line-height: var(--leading-title); }
+  .daily__link small {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+
+  .daily__link-copy > small:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .daily__link-summary {
     display: -webkit-box;
     overflow: hidden;
@@ -65,13 +158,44 @@ import TextLink from "../components/TextLink.astro";
     -webkit-line-clamp: 2;
   }
 
-  .daily__link img {
-    width: min(30%, 7rem);
-    height: auto;
-    flex: none;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-xs);
-    object-fit: cover;
+  @container daily-link-list (width >= 23rem) {
+    .daily__link { align-items: flex-start; }
+
+    .daily__link-copy > span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .daily__link-summary { -webkit-line-clamp: 1; }
+
+    .daily__link:has(> img) .daily__link-copy {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-self: stretch;
+    }
+
+    .daily__link:has(> img) .daily__link-copy > * {
+      flex: none;
+      line-height: calc(var(--space-4) + var(--space-1) / 2);
+    }
+
+    .daily__link:has(> img) .daily__link-summary {
+      -webkit-line-clamp: 3;
+    }
+
+    .daily__link:has(> img) .daily__link-copy:has(> span) .daily__link-summary {
+      -webkit-line-clamp: var(--daily-summary-lines, 1);
+    }
+  }
+
+  @container daily-link-list (width < 23rem) {
+    .daily__link {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 
   .daily__pagination:not(:empty) { margin-block-start: var(--space-8); }

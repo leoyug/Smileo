@@ -73,7 +73,7 @@ export async function serveDaily(request: Request, env: Env, url: URL) {
     const page = await daily.list(before, 20);
     indexable = page.entries.length > 0;
     content = page.entries.length
-      ? `<ol class="daily__list">${page.entries.map(item => `<li>${renderEntry(item, true)}</li>`).join("")}</ol><p class="daily__pagination">${previousPageLink(page.nextCursor)}</p>`
+      ? `<ol class="daily__list" role="list">${page.entries.map(item => `<li>${renderEntry(item, true)}</li>`).join("")}</ol><p class="daily__pagination">${previousPageLink(page.nextCursor)}</p>`
       : "<p>还没有公开动态。</p>";
   }
 

@@ -108,8 +108,11 @@ export class Daily extends DurableObject<Env> {
         }
         if (!edited || revision < row.revision_at!
           || (revision === row.revision_at && updateId < row.revision_id!)) return null;
+        const sameLink = content.url === row.url;
         sql.exec("UPDATE daily_entries SET body = ?, url = ?, title = ?, summary = ?, image = ?, note_message_id = NULL, revision_at = ?, revision_id = ?, receipt_pending = 1 WHERE id = ?",
-          content.body, content.url, content.title, content.summary ?? null, content.image ?? null, revision, updateId, row.id);
+          content.body, content.url, content.title ?? (sameLink ? row.title : null),
+          content.summary ?? (sameLink ? row.summary : null), content.image ?? (sameLink ? row.image : null),
+          revision, updateId, row.id);
         return { id: row.id, edited: true };
       }
       if (edited) return null;
@@ -142,6 +145,13 @@ export class Daily extends DurableObject<Env> {
       note, messageId, revision, updateId, preview?.title ?? null, preview?.summary ?? null, preview?.image ?? null,
       key, url, Number(edited), messageId, revision, updateId,
     ).toArray()[0] ?? null;
+  }
+
+  importLinkPreview(id: string, url: string, title: string, summary: string, image: string) {
+    return this.ctx.storage.sql.exec<{ id: string }>(
+      "UPDATE daily_entries SET title = ?, summary = ?, image = ? WHERE id = ? AND url = ? AND source = 'telegram' AND state = 'published' RETURNING id",
+      title, summary, image, id, url,
+    ).toArray().length > 0;
   }
 
   markReceiptSent(id: string, revision: number, updateId: number) {

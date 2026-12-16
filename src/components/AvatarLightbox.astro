@@ -1,4 +1,5 @@
 ---
+import { getDailyPreview } from "../lib/daily-preview";
 import Button from "./Button.astro";
 import Card from "./Card.astro";
 import ProgressiveBlur from "./ProgressiveBlur.astro";
@@ -17,14 +18,7 @@ const ringLayout = {
   exercise: { radius: 38.696, iconTop: 14.782, label: "锻炼环" },
   stand: { radius: 23.913, iconTop: 29.565, label: "站立环" },
 };
-const dailyPreview = {
-  entries: [
-    { id: "example-1", body: "示例 · 今天整理了最近几个界面的设计笔记，记下了两个以后还想试试的细节。", url: null, title: null, publishedAt: Date.parse("2026-11-26T04:25:00Z") },
-    { id: "example-2", body: "示例 · 分享一个阅读链接。", url: "https://example.com", title: "一则链接分享", summary: "一份值得保留的阅读笔记。", publishedAt: Date.parse("2026-11-24T08:12:00Z") },
-    { id: "example-3", body: "示例 · 上个月的记录。", url: null, title: null, publishedAt: Date.parse("2026-10-28T12:27:00Z") },
-  ],
-  nextCursor: null,
-};
+const dailyPreview = demo || import.meta.env.DEV ? await getDailyPreview() : null;
 ---
 
 <dialog id={id} class="avatar-lightbox" data-avatar-lightbox aria-label="Leo 的个人状态">
@@ -38,9 +32,10 @@ const dailyPreview = {
               <img class="avatar-lightbox__photo" src={`${assets}/portrait.webp`} alt="Leo 在海边穿着黑色上衣，比出剪刀手" width="150" height="197" loading="lazy" draggable="false" tabindex="0" aria-describedby={`${id}-portrait-help`} aria-keyshortcuts="ArrowLeft ArrowRight Home" />
             </div>
             <span class="avatar-lightbox__pin" aria-hidden="true">
-              <img class="avatar-lightbox__pin-shadow" src={`${assets}/pin-shadow.svg`} alt="" loading="lazy" />
               <img class="avatar-lightbox__pin-highlight" src={`${assets}/pin-highlight.svg`} alt="" loading="lazy" />
-              <img class="avatar-lightbox__pin-head" src={`${assets}/pin.webp`} alt="" width="13" height="13" loading="lazy" />
+              <img class="avatar-lightbox__pin-shadow" src={`${assets}/pin-shadow.svg`} alt="" loading="lazy" />
+              <img class="avatar-lightbox__pin-needle-shadow" src={`${assets}/pin-needle-shadow.svg`} alt="" loading="lazy" />
+              <img class="avatar-lightbox__pin-head" src={`${assets}/pin.webp`} alt="" width="25" height="25" loading="lazy" />
             </span>
           </div>
           <span class="sr-only" id={`${id}-portrait-help`}>拖动照片或按左右方向键旋转，按 Home 复位。</span>
@@ -128,7 +123,7 @@ const dailyPreview = {
       <div class="avatar-lightbox__card-body">
         <div class="avatar-lightbox__activity-head">
           <h2 id={`${id}-activity`}><img src={`${assets}/reading.svg`} alt="" width="18" height="18" loading="lazy" />动态</h2>
-          <TextLink href="/daily/" class="avatar-lightbox__activity-archive" data-daily-archive hidden>全部动态</TextLink>
+          <TextLink href="/daily/" class="avatar-lightbox__activity-archive" data-daily-archive hidden>查看更多</TextLink>
         </div>
         <div class="avatar-lightbox__activity-scroll" data-avatar-activity role="region" aria-labelledby={`${id}-activity`} tabindex="0">
           <div class="avatar-lightbox__activity-status" data-daily-status role="status">
@@ -137,17 +132,20 @@ const dailyPreview = {
             <p data-daily-error hidden>暂时无法读取动态。</p>
           </div>
           <p class="avatar-lightbox__activity-language">动态以中文发布。 <TextLink href="/daily/" hreflang="zh-CN">阅读中文动态</TextLink></p>
-          <ol class="avatar-lightbox__activity-list" data-daily-list hidden></ol>
+          <div class="avatar-lightbox__activity-months" data-daily-list hidden></div>
+          <template data-daily-month-template>
+            <section class="avatar-lightbox__activity-month">
+              <h3 data-daily-month></h3>
+              <ol class="avatar-lightbox__activity-list" role="list"></ol>
+            </section>
+          </template>
           <template data-daily-template>
               <li class="avatar-lightbox__activity-entry">
                 <div class="avatar-lightbox__activity-date">
-                  <a href="/daily/" data-daily-date>
-                    <time>
-                      <small data-daily-month></small>
-                      <span data-daily-day></span>
-                      <small data-daily-clock></small>
-                    </time>
-                  </a>
+                  <time data-daily-date>
+                    <span data-daily-day></span>
+                    <small data-daily-clock></small>
+                  </time>
                 </div>
                 <div class="avatar-lightbox__activity-copy">
                   <p data-daily-body></p>
@@ -157,13 +155,13 @@ const dailyPreview = {
                       <span data-daily-link-title hidden></span>
                       <small data-daily-link-summary hidden></small>
                     </span>
-                    <img data-daily-link-image alt="" width="112" height="63" loading="lazy" referrerpolicy="no-referrer" hidden />
+                    <img data-daily-link-image alt="" width="110" height="62" loading="lazy" referrerpolicy="no-referrer" hidden />
                   </TextLink>
                   <TextLink href="/daily/" class="avatar-lightbox__activity-more" data-daily-read>阅读完整动态</TextLink>
                 </div>
               </li>
           </template>
-          {demo && <script is:inline type="application/json" data-daily-preview set:html={JSON.stringify(dailyPreview)} />}
+          {dailyPreview && <script is:inline type="application/json" data-daily-preview set:html={JSON.stringify(dailyPreview)} />}
         </div>
       </div>
     </Card>
@@ -326,23 +324,27 @@ const dailyPreview = {
     return start;
   }
 
-  async function refreshAvatarPresence(dialog: HTMLDialogElement, signal: AbortSignal) {
+  function setAvatarPresence(dialog: HTMLDialogElement, status: "online" | "offline", trigger?: HTMLButtonElement) {
     const presence = dialog.querySelector<HTMLElement>("[data-avatar-presence]");
     const offline = presence?.querySelector<HTMLElement>("[data-presence-offline]");
     const online = presence?.querySelector<HTMLElement>("[data-presence-online]");
     if (!presence || !offline || !online) return;
+    if (trigger?.hasAttribute("data-home-presence")) trigger.dataset.homePresence = status;
+    if (presence.dataset.avatarPresence === status) return;
 
+    presence.dataset.avatarPresence = status;
+    offline.hidden = status === "online";
+    online.hidden = status === "offline";
+  }
+
+  async function refreshAvatarPresence(dialog: HTMLDialogElement, signal: AbortSignal, trigger?: HTMLButtonElement) {
     try {
       const response = await fetch("/api/presence", { cache: "no-store", signal });
       if (!response.ok) return;
       const data: { status?: unknown } | null = await response.json();
       const status = data?.status;
       if (signal.aborted || (status !== "online" && status !== "offline")) return;
-      if (presence.dataset.avatarPresence === status) return;
-
-      presence.dataset.avatarPresence = status;
-      offline.hidden = status === "online";
-      online.hidden = status === "offline";
+      setAvatarPresence(dialog, status, trigger);
     } catch {
       // Keep the last displayed state if the request fails or the dialog closes.
     }
@@ -380,9 +382,17 @@ const dailyPreview = {
         void Promise.allSettled(transitions.map((transition) => transition.finished)).then(finishClose);
       };
 
-      document.querySelectorAll<HTMLButtonElement>(
+      const triggers = document.querySelectorAll<HTMLButtonElement>(
         `[data-avatar-lightbox-trigger][aria-controls="${CSS.escape(dialog.id)}"]`,
-      ).forEach((trigger) => {
+      );
+      const homeTrigger = [...triggers].find(trigger => trigger.hasAttribute("data-home-presence"));
+      const initialPresence = new AbortController();
+      if (homeTrigger) {
+        document.addEventListener("astro:before-swap", () => initialPresence.abort(), { once: true, signal: initialPresence.signal });
+        void refreshAvatarPresence(dialog, initialPresence.signal, homeTrigger).finally(() => initialPresence.abort());
+      }
+
+      triggers.forEach((trigger) => {
         trigger.addEventListener("click", () => {
           if (dialog.open) return;
           trigger.focus({ preventScroll: true });
@@ -392,7 +402,8 @@ const dailyPreview = {
           refreshClock?.();
           dataRequest?.abort();
           dataRequest = new AbortController();
-          void refreshAvatarPresence(dialog, dataRequest.signal);
+          initialPresence.abort();
+          void refreshAvatarPresence(dialog, dataRequest.signal, homeTrigger);
           void refreshFitness?.(dataRequest.signal);
           void refreshActivity?.(dataRequest.signal);
           startLayoutMotion?.();
@@ -566,10 +577,10 @@ const dailyPreview = {
 
   .avatar-lightbox__portrait-art {
     --avatar-lightbox-portrait-scale: .72;
-    --avatar-pin-left: 4.021875rem;
-    --avatar-pin-top: .6875rem;
-    --avatar-pin-center-x: .5847rem;
-    --avatar-pin-center-y: .5222rem;
+    --avatar-pin-left: 55.49px;
+    --avatar-pin-top: .69px;
+    --avatar-pin-center-x: 18.711px;
+    --avatar-pin-center-y: 16.711px;
     position: absolute;
     inset: 50% auto auto 50%;
     width: var(--avatar-lightbox-portrait-width);
@@ -612,23 +623,28 @@ const dailyPreview = {
     position: absolute;
     z-index: 1;
     inset: var(--avatar-pin-top) auto auto var(--avatar-pin-left);
-    width: 1.107rem;
-    height: 1.289rem;
+    width: 35.421px;
+    height: 41.255px;
     cursor: default;
     pointer-events: auto;
   }
 
   .avatar-lightbox__pin img {
     position: absolute;
-    inset: .879rem auto auto .3615rem;
+    inset: 28.1275px auto auto 11.5675px;
     max-width: none;
     transform: translate(-50%, -50%) rotate(26.92deg);
   }
 
+  .avatar-lightbox__pin .avatar-lightbox__pin-needle-shadow {
+    inset: 25.9695px auto auto 12.296px;
+    transform: translate(-50%, -50%) rotate(19.48deg);
+  }
+
   .avatar-lightbox__pin .avatar-lightbox__pin-head {
     inset: var(--avatar-pin-center-y) auto auto var(--avatar-pin-center-x);
-    width: .7911rem;
-    height: .7911rem;
+    width: 25.313px;
+    height: 25.313px;
     transform: translate(-50%, -50%) rotate(24.01deg);
   }
 
@@ -832,9 +848,7 @@ const dailyPreview = {
 
   .avatar-lightbox__fitness-date {
     color: var(--color-avatar-lightbox-caption);
-    font-family: system-ui, sans-serif;
-    font-size: var(--text-body);
-    font-weight: var(--weight-regular);
+    font: var(--weight-regular) var(--text-meta)/1.5 system-ui, sans-serif;
   }
 
   .avatar-lightbox__steps {
@@ -855,7 +869,12 @@ const dailyPreview = {
     gap: var(--space-3);
   }
 
-  .avatar-lightbox__activity-archive,
+  .avatar-lightbox__activity-archive {
+    color: var(--color-avatar-lightbox-caption);
+    font: var(--weight-regular) var(--text-meta)/1.5 "PingFang SC", var(--font-sans);
+    text-decoration: none;
+  }
+
   .avatar-lightbox__activity-more {
     color: var(--color-avatar-lightbox-text);
     font-size: var(--text-meta);
@@ -868,6 +887,23 @@ const dailyPreview = {
   [data-avatar-activity] [hidden],
   [data-daily-archive][hidden] { display: none; }
   :global(html[lang="en"]) .avatar-lightbox__activity-language { display: block; }
+
+  .avatar-lightbox__activity-scroll {
+    container: daily-link-list / inline-size;
+  }
+
+  .avatar-lightbox__activity-months,
+  .avatar-lightbox__activity-month {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .avatar-lightbox__activity-month { gap: var(--space-2); }
+
+  .avatar-lightbox__activity-month h3 {
+    color: var(--color-avatar-lightbox-month);
+    font: var(--weight-regular) var(--text-body)/var(--space-5) var(--font-mono);
+  }
 
   .avatar-lightbox__activity-list {
     display: grid;
@@ -887,29 +923,23 @@ const dailyPreview = {
   }
 
   .avatar-lightbox__activity-date {
-    color: var(--color-avatar-lightbox-copy);
+    color: var(--color-avatar-lightbox-caption);
     font: var(--weight-regular) var(--space-5)/var(--space-6) var(--font-mono);
   }
 
   .avatar-lightbox__activity-date time { display: grid; }
-  .avatar-lightbox__activity-date a { text-decoration: none; }
-  .avatar-lightbox__activity-date a:hover,
-  .avatar-lightbox__activity-date a:focus-visible {
-    color: var(--color-avatar-lightbox-text);
-    text-decoration: underline;
-  }
-
   .avatar-lightbox__activity-date small {
-    font-size: var(--text-meta);
+    font-size: .6875rem;
     line-height: var(--space-4);
   }
 
   .avatar-lightbox__activity-copy {
     display: grid;
     justify-items: start;
-    gap: var(--space-2);
-    color: var(--color-avatar-lightbox-text);
-    font-family: "PingFang SC", var(--font-sans);
+    gap: var(--space-3);
+    min-width: 0;
+    color: var(--color-avatar-lightbox-copy);
+    font: var(--weight-regular) var(--text-body)/var(--space-5) "PingFang SC", var(--font-sans);
     overflow-wrap: anywhere;
   }
 
@@ -917,13 +947,12 @@ const dailyPreview = {
 
   .avatar-lightbox__reading-preview {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-items: flex-start;
     justify-self: stretch;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
     border: 1px solid var(--color-avatar-lightbox-line);
-    border-radius: var(--radius-sm);
+    border-radius: calc(var(--radius-xs) * 1.5);
     color: var(--color-avatar-lightbox-text);
     text-decoration: none;
   }
@@ -938,39 +967,46 @@ const dailyPreview = {
 
   .avatar-lightbox__reading-preview-copy {
     display: grid;
+    flex: 1;
     min-width: 0;
     gap: var(--space-1);
   }
 
   .avatar-lightbox__reading-preview small {
-    color: var(--color-avatar-lightbox-copy);
+    color: var(--color-avatar-lightbox-caption);
     font-size: var(--text-meta);
+    line-height: var(--space-4);
   }
 
-  .avatar-lightbox__reading-preview [data-daily-link-summary]:not([hidden]) {
+  [data-daily-link-domain] {
+    font-family: var(--font-sans);
+    line-height: calc(var(--space-4) + var(--space-1) / 2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .avatar-lightbox__reading-preview :is([data-daily-link-title], [data-daily-link-summary]):not([hidden]) {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
   }
 
-  .avatar-lightbox__reading-preview img {
-    width: min(30%, 7rem);
-    height: auto;
-    flex: none;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-xs);
-    object-fit: cover;
-  }
+  [data-daily-link-title] { -webkit-line-clamp: 2; }
+  [data-daily-link-summary] { -webkit-line-clamp: var(--daily-summary-lines, 3); }
 
-  @media (width < 45rem) {
-    .avatar-lightbox__activity-entry { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
-    .avatar-lightbox__activity-date time {
-      display: flex;
-      align-items: baseline;
-      gap: var(--space-2);
+  @container daily-link-list (width >= 23rem) {
+    .avatar-lightbox__reading-preview:not(:has(> [data-daily-link-image]:not([hidden]))) [data-daily-link-summary] {
+      -webkit-line-clamp: 1;
     }
-    .avatar-lightbox__activity-date { font-size: var(--text-meta); }
+  }
+
+  @container daily-link-list (width < 23rem) {
+    .avatar-lightbox__reading-preview { flex-direction: column; }
+
+    .avatar-lightbox__reading-preview-copy { width: 100%; }
+    [data-daily-link-title] { -webkit-line-clamp: unset; }
+    [data-daily-link-summary] { -webkit-line-clamp: 2; }
   }
 
   @media (width < 23rem) {

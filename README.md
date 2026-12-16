@@ -92,7 +92,7 @@ scripts/photos/audit.ts         # 发布图片审计
 
 职业履历以 `src/content/resume/main.json` 为唯一结构化来源。当前照片发布资产与预览已通过技术审计；项目和初版样例文章的作者核对情况见[内容发布核对](./docs/内容发布核对.md)。历史版本记录保留在 `docs/releases/`。
 
-网站已于 2026-10-30 恢复公开访问，当前线上版本为 V0.8.0，主地址为 [smileoleo.com](https://smileoleo.com)。主站及图片的暂停规则已关闭；暂停开关和本次部署记录见[站点暂停与恢复](./docs/站点暂停与恢复.md)。提交或重新部署代码不会自动改变暂停规则。
+网站已于 2026-10-30 恢复公开访问，当前发布版本为 V0.9.10，主地址为 [smileoleo.com](https://smileoleo.com)。主站及图片的暂停规则已关闭；暂停开关和本次部署记录见[站点暂停与恢复](./docs/站点暂停与恢复.md)。提交或重新部署代码不会自动改变暂停规则。
 
 ## 图片托管（R2）
 
@@ -160,6 +160,12 @@ node --env-file=.dev.vars.site scripts/daily/telegram.mjs status
 ```
 
 在 Bot 私聊把文案和链接写在同一条消息里发送，或用 Telegram 的「回复」对原链接补充点评。直接发送两条独立消息会生成两条动态。哔哩哔哩的公开视频链接可附带标题、摘要和封面。回执可直接查看和撤回。编辑原消息会更新正文。发送 `/recent` 可以找回最近五条发布记录。只有 Bot 回执里的「撤回」按钮会下架网站动态。
+
+当哔哩哔哩拒绝 Cloudflare 的预览请求时，站主的 Mac 可用 LaunchAgent 每天北京时间 08:00 运行 `scripts/daily/import-preview.ts --pending`，自动检查公开动态并补齐缺少预览的哔哩哔哩视频链接。脚本使用本机网络及 `.dev.vars.site` 中的密钥，电脑休眠或断网时会在下次运行时再尝试。也可以针对单条动态手动补录。动态 ID 可从「查看」打开的 `/daily/<动态 ID>/` 地址取得，第二个参数填写该动态原先保存的链接。
+
+```bash
+NODE_USE_ENV_PROXY=1 node --env-file=.dev.vars.site --import tsx scripts/daily/import-preview.ts <动态ID> <原链接>
+```
 
 Cloudflare 每天北京时间 09:00 检查本站文章 RSS 和 GitHub 的公开 Star。首次成功读取各来源时记下已有记录，从后续新增条目开始发送候选。如果 GitHub 的匿名请求持续限流，可在同一密钥文件配置 `DAILY_GITHUB_TOKEN` 后部署。回复候选卡片可以添加点评，点「发布」后才公开，点「忽略」会关闭该候选。
 
